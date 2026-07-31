@@ -7,6 +7,13 @@ menuIcon.onclick = () => {
   navbar.classList.toggle("active");
 };
 
+menuIcon.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    menuIcon.click();
+  }
+});
+
 /*========== scroll sections active link ==========*/
 let sections = document.querySelectorAll("section");
 let navLinks = document.querySelectorAll("header nav a");
@@ -57,6 +64,13 @@ darkModeIcon.addEventListener("click", () => {
     "theme",
     document.body.classList.contains("dark-mode") ? "dark" : "light"
   );
+});
+
+darkModeIcon.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    darkModeIcon.click();
+  }
 });
 
 

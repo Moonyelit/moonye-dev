@@ -301,7 +301,7 @@ font-size: 1.5rem;
     background-size: auto;
   }
 
-  .portfolio-layer h4 {
+  .portfolio-layer h3 {
     font-size: 3.5rem;
   }
 
@@ -355,7 +355,7 @@ font-size: 1.5rem;
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .portfolio-layer h4 {
+  .portfolio-layer h3 {
     font-size: 1.7rem;
   }
 
@@ -441,7 +441,7 @@ font-size: 1.5rem;
     gap: 2rem; 
   }
 
-  .portfolio-layer h4 {
+  .portfolio-layer h3 {
     font-size: 3.5rem;
   }
 
@@ -512,7 +512,7 @@ font-size: 1.5rem;
   }
 
 
-  .portfolio-layer h4 {
+  .portfolio-layer h3 {
     font-size: 1.6rem;
   }
 

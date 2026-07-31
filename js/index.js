@@ -24,3 +24,23 @@ ScrollReveal({
     }, 1000);
   });
 
+  /*========== lazy-load des vidéos d'aperçu du portfolio ==========*/
+  const portfolioVideos = document.querySelectorAll('.portfolio-preview[data-src]');
+
+  const videoObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach((entry) => {
+      const video = entry.target;
+      if (entry.isIntersecting) {
+        if (!video.src) {
+          video.src = video.dataset.src;
+          video.load();
+        }
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+    });
+  }, { rootMargin: '200px' });
+
+  portfolioVideos.forEach((video) => videoObserver.observe(video));
+

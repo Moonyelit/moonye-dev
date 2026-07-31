@@ -419,7 +419,7 @@ section {
 }
 
 .orbit2 {
-  background: url(../images/bg-orbit.png) no-repeat;
+  background: url(../images/bg-orbit.webp) no-repeat;
   background-position: center;
   background-size: contain;
   height: 600px;
@@ -432,7 +432,7 @@ section {
 }
 
 .dark-mode .orbit2 {
-  background: url(../images/bg-orbit2.png) no-repeat;
+  background: url(../images/bg-orbit2.webp) no-repeat;
   background-position: center;
   background-size: contain;
   height: 600px;
@@ -450,7 +450,7 @@ section {
 }
 
 .balance {
-  background: url(../images/bg-globe.png) no-repeat;
+  background: url(../images/bg-globe.webp) no-repeat;
   background-position: center;
   background-size: contain;
   height: 500px;
@@ -462,7 +462,7 @@ section {
 }
 
 .dark-mode .balance {
-  background: url(../images/bg-globe2.png) no-repeat;
+  background: url(../images/bg-globe2.webp) no-repeat;
   background-position: center;
   background-size: contain;
   height: 500px;
@@ -543,7 +543,7 @@ section {
   }
 
   .dark-mode .orbit2 {
-    background: url(../../images/bg-orbit2.png) no-repeat;
+    background: url(../images/bg-orbit2.webp) no-repeat;
   }
 
   .balance {

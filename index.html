@@ -13,7 +13,7 @@
   <meta name="robots" content="index, follow">
 
   <!-- URL canonique -->
-  <link rel="canonical" href="https://moonye-dev.github.io/moonye-dev/index.html">
+  <link rel="canonical" href="https://moonyelit.github.io/moonye-dev/index.html">
 
   <!-- Open Graph -->
   <meta property="og:title" content="FOUGEROUSE Élodie | Web Developer in France | Portfolio">
@@ -30,7 +30,7 @@
   <link href="css/index.css?v=1" rel="stylesheet" type="text/css">
   <link href="css/responsive/index-responsive.css?v=1" rel="stylesheet" type="text/css">
   <link href="css/background/background.css" rel="stylesheet" type="text/css">
-  <link href="css/skills-scss/skills.css" rel="stylesheet" type="text/css">
+  <link href="css/skills-css/skills.css" rel="stylesheet" type="text/css">
 
   <script defer src="js/script.js"></script>
   <script defer src="js/index.js"></script>
@@ -63,7 +63,7 @@
       "@type": "Person",
       "name": "Élodie Fougerouse",
       "jobTitle": "Web Developer Junior",
-      "url": "https://moonye-dev.github.io/moonye-dev/index.html",
+      "url": "https://moonyelit.github.io/moonye-dev/index.html",
       "sameAs": [
         "https://www.linkedin.com/in/elodie-fougerouse-034772210/"
       ]
@@ -90,8 +90,8 @@
     </nav>
 
     <div class="icons">
-      <div class="bx bx-moon" id="darkMode-icon" aria-label="Activer/désactiver le mode sombre"></div>
-      <div class="bx bx-menu" id="menu-icon" aria-label="Ouvrir le menu"></div>
+      <div class="bx bx-moon" id="darkMode-icon" role="button" tabindex="0" aria-label="Activer/désactiver le mode sombre"></div>
+      <div class="bx bx-menu" id="menu-icon" role="button" tabindex="0" aria-label="Ouvrir le menu"></div>
     </div>
   </header>
 
@@ -142,19 +142,19 @@
         <div class="profession-box">
           <div class="profession" style="--i:0;">
             <i class="bx bx-code-alt"></i>
-            <h3>Web Developer Junior</h3>
+            <p class="profession-title">Web Developer Junior</p>
           </div>
           <div class="profession" style="--i:1;">
             <i class="bx bx-palette"></i>
-            <h3>Web Designer Junior</h3>
+            <p class="profession-title">Web Designer Junior</p>
           </div>
           <div class="profession" style="--i:2;">
             <i class="bx bx-pencil"></i>
-            <h3>Illustrator</h3>
+            <p class="profession-title">Illustrator</p>
           </div>
           <div class="profession" style="--i:3;">
             <i class="bx bxs-cloud"></i>
-            <h3>Dreamer</h3>
+            <p class="profession-title">Dreamer</p>
           </div>
           <div class="circle"></div>
         </div>
@@ -162,15 +162,15 @@
       </div>
 
       <div class="home-img">
-        <img src="./images/home.png" alt="Photo de profil de Élodie Fougerouse">
+        <img src="./images/home.webp" alt="Photo de profil de Élodie Fougerouse" width="1089" height="1764">
       </div>
     </section>
 
     <!-- ABOUT SECTION DESIGN -->
     <section class="about" id="about">
       <div class="about-img">
-        <img class="about-yellow" src="./images/about2.png" alt="Ma photo de profil dans un triangle jaune">
-        <img class="about-black" src="./images/about3.png" alt="Ma photo de profil dans un triangle noir">
+        <img class="about-yellow" src="./images/about2.webp" alt="Ma photo de profil dans un triangle jaune" width="1089" height="1764">
+        <img class="about-black" src="./images/about3.webp" alt="Ma photo de profil dans un triangle noir" width="1089" height="1764">
       </div>
 
       <div class="about-content">
@@ -233,9 +233,9 @@
 
       <div class="portfolio-container">
         <div class="portfolio-box">
-          <img src="images/GIF/Suikoden.gif" alt="GIF du jeu Suikoden">
+          <video class="portfolio-preview" data-src="images/GIF/video/Suikoden.mp4" muted loop playsinline preload="none" aria-label="Aperçu vidéo du jeu Suikoden"></video>
           <div class="portfolio-layer">
-            <h4>Suikoden - Rumble Royal </h4>
+            <h3>Suikoden - Rumble Royal </h3>
             <p>
               Royal Rumble - Suikoden II Edition -- Un jeu au tour par tour inspiré de Suikoden II. Incarnez Riou, Nanami, Viktor et Sierra dans leur combat contre Neclord.
             </p>
@@ -248,9 +248,9 @@
         </div>
 
         <div class="portfolio-box">
-          <img src="images/GIF/PlaceAleatoire.gif" alt="GIF du site de place aléatoire">
+          <video class="portfolio-preview" data-src="images/GIF/video/PlaceAleatoire.mp4" muted loop playsinline preload="none" aria-label="Aperçu vidéo du site de place aléatoire"></video>
           <div class="portfolio-layer">
-            <h4>Site Place Aléatoire</h4>
+            <h3>Site Place Aléatoire</h3>
             <p>
               Site permettant de créer sa salle de classe et ajouter les noms des élèves pour pouvoir les placer
               aléatoirement.
@@ -265,9 +265,9 @@
         </div>
 
         <div class="portfolio-box">
-          <img src="images/GIF/LuxuryServices.gif" alt="Gif du site Luxury Services">
+          <video class="portfolio-preview" data-src="images/GIF/video/LuxuryServices.mp4" muted loop playsinline preload="none" aria-label="Aperçu vidéo du site Luxury Services"></video>
           <div class="portfolio-layer">
-            <h4>Luxury Services</h4>
+            <h3>Luxury Services</h3>
             <p>
               Luxury Services est un site fictif conçu pour permettre aux utilisateurs de s'inscrire à des emplois
               fictifs de haute qualité. Ce projet a été développé comme un exercice pour maîtriser le framework Symfony.
@@ -282,9 +282,9 @@
         </div>
 
         <div class="portfolio-box">
-          <img src="images/GIF/QUIZ.gif" alt="GIF du jeu PONG">
+          <video class="portfolio-preview" data-src="images/GIF/video/QUIZ.mp4" muted loop playsinline preload="none" aria-label="Aperçu vidéo du jeu QUIZ"></video>
           <div class="portfolio-layer">
-            <h4>QUIZ</h4>
+            <h3>QUIZ</h3>
             <p>
               Application web de quiz interactive développée avec Symfony 7.1. Testez vos connaissances avec un système
               de quiz dynamique incluant un timer de 30 secondes par question et un système de points basé sur la
@@ -297,9 +297,9 @@
         </div>
 
         <div class="portfolio-box">
-          <img src="images/GIF/AsianWave.gif" alt="GIF du site Asian Wave Festival">
+          <video class="portfolio-preview" data-src="images/GIF/video/AsianWave.mp4" muted loop playsinline preload="none" aria-label="Aperçu vidéo du site Asian Wave Festival"></video>
           <div class="portfolio-layer">
-            <h4>Asian Wave Festival</h4>
+            <h3>Asian Wave Festival</h3>
             <p>Ce projet fictif a été réalisé avec WordPress dans le cadre d’un apprentissage de la plateforme. Il
               explore la création de sites immersifs en intégrant divers outils et extensions pour concevoir un festival
               musical asiatique interactif.</p>
@@ -310,9 +310,9 @@
         </div>
 
         <div class="portfolio-box">
-          <img src="images/GIF/MeteoApp.gif" alt="GIF du site Météo App">
+          <video class="portfolio-preview" data-src="images/GIF/video/MeteoApp.mp4" muted loop playsinline preload="none" aria-label="Aperçu vidéo du site Météo App"></video>
           <div class="portfolio-layer">
-            <h4>Météo App</h4>
+            <h3>Météo App</h3>
             <p>
               Ce projet a été réalisé dans le cadre de mon apprentissage de React. L'objectif était de créer une
               application web de météo en utilisant une API gratuite, WeatherApi. </p>
@@ -334,8 +334,8 @@
 
       <form id="contactForm" action="https://formspree.io/f/xzzzlvpr" method="POST">
         <!-- Redirection après soumission -->
-        <input type="hidden" name="_redirect" value="https://moonye-dev.github.io/moonye-dev/index.html#home">
-        <input type="hidden" name="_next" value="https://moonye-dev.github.io/moonye-dev/index.html#home">
+        <input type="hidden" name="_redirect" value="https://moonyelit.github.io/moonye-dev/index.html#home">
+        <input type="hidden" name="_next" value="https://moonyelit.github.io/moonye-dev/index.html#home">
 
         <!-- Honeypot pour éviter les robots -->
         <input type="text" name="_gotcha" style="display:none" autocomplete="off">

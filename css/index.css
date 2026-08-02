@@ -231,14 +231,16 @@
     position: absolute;
     top: 0;
     right: 0;
-    width: 768px;
+    --pw: clamp(620px, 45vw, 950px);
+    --cycle: 10s;
+    width: var(--pw);
     height: 100vh;
     display: flex;
     justify-content: center;
     align-items: center;
-    animation: professionRotate 13s ease-out infinite;
+    animation: professionRotate var(--cycle) ease-out infinite;
   }
-  
+
   @keyframes professionRotate {
     0%, 20% {
       transform: rotate(0deg);
@@ -256,7 +258,19 @@
       transform: rotate(-360deg);
     }
   }
-  
+
+  @keyframes professionFade {
+    0% {
+      opacity: 0;
+    }
+    3%, 18% {
+      opacity: 1;
+    }
+    25%, 100% {
+      opacity: 0;
+    }
+  }
+
   .home .profession-box .profession {
     position: absolute;
     left: 0;
@@ -265,12 +279,15 @@
     flex-direction: column;
     color: var(--text-color);
     transform: rotate(calc(360deg / 4 * var(--i)));
-    transform-origin: 384px;
+    transform-origin: calc(var(--pw) / 2);
     background: var(--bg-color);
     padding: 13px 0;
     min-width: 200px;
     text-align: center;
     z-index: 0;
+    animation: professionFade var(--cycle) ease-in-out infinite;
+    animation-delay: calc(var(--cycle) / 4 * var(--i));
+    animation-fill-mode: both;
   }
   
   .home .profession-box .profession:nth-child(1) i {
@@ -293,8 +310,8 @@
   }
   
   .home .profession-box .circle {
-    width: 580px;
-    height: 580px;
+    width: calc(var(--pw) * 0.7552);
+    height: calc(var(--pw) * 0.7552);
     border: 3px solid var(--text-color);
     border-radius: 50%;
     z-index: -1;

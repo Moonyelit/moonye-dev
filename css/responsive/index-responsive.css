@@ -5,7 +5,8 @@
   }
 
   .home .profession-container .profession-box {
-    right: -15%;
+    right: 0;
+    --pw: 620px;
   }
 
   .home-img img {
@@ -27,7 +28,8 @@
   }
 
   .home .profession-container .profession-box {
-    right: -20%;
+    right: 0;
+    --pw: 560px;
   }
 
   .home p {
@@ -74,7 +76,8 @@ font-size: 1.5rem;
   }
 
   .home .profession-container .profession-box {
-    right: -35%;
+    right: 0;
+    --pw: 560px;
   }
 
   .home .profession-container .overlay {

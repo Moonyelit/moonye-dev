@@ -292,6 +292,14 @@ section {
   display: flex;
 }
 
+/* Menu resserré avant le burger : sinon il passe sur deux lignes vers 790px */
+@media (max-width: 991px) {
+  .navbar a {
+    font-size: 1.6rem;
+    margin-right: 2.5rem;
+  }
+}
+
 @media (max-width: 768px) {
   #menu-icon {
     display: block;

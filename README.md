@@ -1,10 +1,10 @@
 # Portfolio d'Élodie Fougerouse
 
-Bienvenue sur mon portfolio ! Je suis Élodie Fougerouse, une développeuse web junior en formation depuis mi-octobre. Actuellement, je suis à la recherche d'un stage non rémunéré d'une durée de 2 mois, du 24 avril 2025 au 7 juillet 2025.
+Bienvenue sur mon portfolio ! Je suis Élodie Fougerouse, développeuse web front-end chez AXOME depuis 2025 : je crée des sites sur Shopify, WordPress et Webflow.
 
 ## À propos de moi
 
-Je suis passionnée par le développement web et je suis en pleine reconversion professionnelle dans ce domaine. Actuellement en formation au Garage 404, j'apprends à transformer des idées en projets concrets et captivants. Je suis motivée et déterminée à avancer dans cette aventure.
+Passionnée par le développement web, je m'y suis reconvertie et j'y transforme chaque jour des idées en projets concrets et captivants.
 
 ## 🌟 Compétences
 

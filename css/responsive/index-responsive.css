@@ -1,16 +1,15 @@
 
 @media (max-width: 1250px) {
-  .home .profession-container .overlay {
+  .home {
+    --pw: 620px;
+  }
+
+  .home .overlay {
     right: -15%;
   }
 
   .home .profession-container .profession-box {
     right: 0;
-    --pw: 620px;
-  }
-
-  .home-img img {
-    max-width: 420px;
   }
 
   .home-boutons a {
@@ -27,25 +26,24 @@
     padding: 10rem 3% 2rem;
   }
 
+  .home {
+    --pw: 560px;
+  }
+
   .home .profession-container .profession-box {
     right: 0;
-    --pw: 560px;
   }
 
   .home p {
     font-size: 1.25rem;
   }
 
-  .home .profession-container .overlay {
+  .home .overlay {
     position: absolute;
   }
 
   .home-boutons a {
 font-size: 1.5rem;
-  }
-
-  .home-img img {
-    max-width: 400px;
   }
 }
 
@@ -75,12 +73,15 @@ font-size: 1.5rem;
     font-size: 5.5rem;
   }
 
-  .home .profession-container .profession-box {
-    right: 0;
+  .home {
     --pw: 560px;
   }
 
-  .home .profession-container .overlay {
+  .home .profession-container .profession-box {
+    right: 0;
+  }
+
+  .home .overlay {
     right: -30%;
   }
 
@@ -107,10 +108,10 @@ font-size: 1.5rem;
   }
 
   .home .profession-container .profession-box {
-    right: -50%;
+    right: 0;
   }
 
-  .home .profession-container .overlay {
+  .home .overlay {
     right: -43%;
   }
 
@@ -136,15 +137,11 @@ font-size: 1.5rem;
   }
 }
 
-@media (max-width: 768px) {
+/* Hero en disposition mobile dès 1100px : en dessous, le texte et la roue se chevauchent */
+@media (max-width: 1100px) {
   /* HOME  ******************************************************************************************************************************************
   ***************************************************************************************************************************************************
   ************************************************************************************************************************************************* */
-  .orbit-1 {
-    top: -5rem;
-    left: -10rem;
-  }
-
   .home {
     display: flex;
     align-items: center;
@@ -188,10 +185,11 @@ font-size: 1.5rem;
   }
 
   .home .profession-container .profession-box {
-    position: fixed;
+    position: absolute;
     top: 50em;
     left: 0;
     width: 100%;
+    animation: none;
   }
 
   .home .profession-box .profession {
@@ -199,6 +197,8 @@ font-size: 1.5rem;
     left: auto;
     transform-origin: 0;
     z-index: 0;
+    animation: none;
+    opacity: 1;
   }
 
   .home-boutons{
@@ -209,7 +209,7 @@ font-size: 1.5rem;
   }
 
   .home .profession-box .profession:nth-child(1) {
-    transform: rotate(-90deg) translate(-115px, -230px);
+    transform: rotate(-90deg) translate(-115px, -420px);
   }
 
   .home .profession-box .profession:nth-child(1) i {
@@ -229,7 +229,7 @@ font-size: 1.5rem;
   }
 
   .home .profession-box .circle {
-    position: fixed;
+    position: absolute;
     width: 670px;
     height: 670px;
     z-index: -1;
@@ -239,7 +239,7 @@ font-size: 1.5rem;
     margin: 0;
   }
 
-  .home .profession-container .overlay {
+  .home .overlay {
     position: fixed;
     top: 90vh;
     left: 50%;
@@ -248,7 +248,25 @@ font-size: 1.5rem;
     border-width: 23.9rem;
   }
 
-  /* ABOUT  ******************************************************************************************************************************************
+  .home-img img {
+    display: none;
+  }
+}
+
+/* Header encore transparent mais plus de triangle sombre derrière les liens (≤ 768px : header plein + burger) */
+@media (min-width: 769px) and (max-width: 1100px) {
+  .header:not(.sticky) .navbar a,
+  .header:not(.sticky) #darkMode-icon {
+    color: var(--text-color);
+  }
+
+  .header:not(.sticky) .navbar a.active::before {
+    background: var(--text-color);
+  }
+}
+
+@media (max-width: 768px) {
+  /* ABOUT******************************************************************************************************************************************
   ***************************************************************************************************************************************************
   ************************************************************************************************************************************************* */
 
@@ -402,7 +420,7 @@ font-size: 1.5rem;
     transform: rotate(180deg) translate(-210px, -325px);
   }
 
-  .home .profession-container .overlay {
+  .home .overlay {
       top: 95%;
   }
 
@@ -481,6 +499,10 @@ font-size: 1.5rem;
 }
 
 @media (max-width: 425px) {
+  .orbit-1 {
+    --orbit-y: -6rem;
+  }
+
   .home {
     margin-top: 6rem;
   }
@@ -498,7 +520,7 @@ font-size: 1.5rem;
     margin: 0.6rem 1.5rem 0.6rem 0;
   }
 
-  .home .profession-container .overlay {
+  .home .overlay {
     position: absolute;
     top: 85%;
     z-index: 1;

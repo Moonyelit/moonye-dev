@@ -86,17 +86,19 @@
 
 
   /* HOME Section */
+  /* Centre de la lune juste à l'intérieur du coin haut gauche : on n'en voit que le quart bas droit, un peu plus */
   .orbit-1 {
-    top: -10rem;
-    left: -10rem;
+    --orbit-y: 0rem;
+    top: calc(var(--orbit-y) + 3rem - 150px);
+    left: calc(3rem - 150px);
   }
-  
+
   .orbit {
     background: url(../images/bg-orbit.webp) no-repeat center;
     background-size: contain;
     height: 300px;
     position: absolute;
-    width: 50%;
+    width: 300px;
     z-index: 0;
     mix-blend-mode: darken;
     animation: rotation2 120s infinite linear;
@@ -108,7 +110,7 @@
     background-size: contain;
     height: 300px;
     position: absolute;
-    width: 50%;
+    width: 300px;
     z-index: 0;
     mix-blend-mode: darken;
     animation: rotation2 120s infinite linear;
@@ -130,6 +132,8 @@
     position: relative;
     z-index: 2;
     padding: 0 7%;
+    --pw: clamp(620px, 45vw, 950px);
+    --cycle: 10s;
   }
   
   .home .home-content {
@@ -163,7 +167,7 @@
   }
   
   .home-content p {
-    font-size: 2.2vh; 
+    font-size: clamp(1.6rem, 0.6rem + 0.85vw, 2rem);
     text-align: justify;
   }
 
@@ -226,13 +230,11 @@
     overflow: hidden;
     pointer-events: none;
   }
-  
+
   .home .profession-container .profession-box {
     position: absolute;
     top: 0;
     right: 0;
-    --pw: clamp(620px, 45vw, 950px);
-    --cycle: 10s;
     width: var(--pw);
     height: 100vh;
     display: flex;
@@ -259,14 +261,12 @@
     }
   }
 
+  /* Visible pendant la rotation d'entrée (95→100 %), au centre (0→20 %) et pendant la sortie (20→24 %) */
   @keyframes professionFade {
-    0% {
-      opacity: 0;
-    }
-    3%, 18% {
+    0%, 20%, 98%, 100% {
       opacity: 1;
     }
-    25%, 100% {
+    24%, 95% {
       opacity: 0;
     }
   }
@@ -286,7 +286,7 @@
     text-align: center;
     z-index: 0;
     animation: professionFade var(--cycle) ease-in-out infinite;
-    animation-delay: calc(var(--cycle) / 4 * var(--i));
+    animation-delay: calc(var(--cycle) / 4 * var(--i) - var(--cycle));
     animation-fill-mode: both;
   }
   
@@ -317,7 +317,7 @@
     z-index: -1;
   }
   
-  .home .profession-container .overlay {
+  .home .overlay {
     position: absolute;
     top: 0;
     right: 0;
@@ -327,7 +327,6 @@
     border-right: 384px solid var(--text-color2);
     border-bottom: 50vh solid var(--text-color2);
     border-left: 384px solid transparent;
-    z-index: 1;
   }
   
   .home-img img {
@@ -337,7 +336,7 @@
     pointer-events: none;
     width: auto;
     height: auto;
-    max-width: 680px;
+    max-width: clamp(480px, calc(var(--pw) - 170px), 680px);
     max-height: 100vh;
   }
   

@@ -4,8 +4,10 @@ import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import { dessinerCadran } from './cadran.js';
+import { initialiserCompetences } from './competences.js';
 import { initialiserEtudes, initialiserVideos } from './etudes.js';
 import { initialiserFormulaire } from './formulaire.js';
+import { attendreIntro } from './intro.js';
 import { initialiserMenu } from './menu.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -47,6 +49,7 @@ initialiserMenu(defilement);
 const ouvrirEtude = initialiserEtudes(defilement);
 initialiserVideos();
 initialiserFormulaire();
+initialiserCompetences();
 dessinerCadran(document.querySelector('.cadran__disque'));
 
 /* ---------- Animation ---------- */
@@ -59,6 +62,7 @@ function webglDisponible() {
   }
 }
 
+const intro = attendreIntro();
 if (!mouvementReduit && webglDisponible()) animer();
 
 async function animer() {
@@ -70,13 +74,15 @@ async function animer() {
   gsap.ticker.lagSmoothing(0);
 
   const vol = orchestrerScroll();
-  document.fonts.ready.then(revelerNom);
+  Promise.all([intro, document.fonts.ready]).then(revelerNom);
 
   try {
     const { creerObservatoire } = await import('./observatoire.js');
     observatoire = await creerObservatoire(document.querySelector('#ciel'), vol);
     observatoire.changerMode(racine.classList.contains('jour'), true);
     gsap.ticker.add(observatoire.rendre);
+    intro.then(observatoire.entrer);
+    document.addEventListener('message-envoye', observatoire.salve);
     rendreAstresCliquables();
     surveillerPerte();
   } catch (erreur) {

@@ -145,6 +145,78 @@ h3 {
   outline: none;
 }
 
+/* Intro : 2 s au plus, entièrement en CSS (voir intro.js) */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: none;
+  place-items: center;
+  background: var(--fond);
+}
+
+.intro-en-cours .intro {
+  display: grid;
+  animation: intro-sortie 0.45s 1.5s ease-in both;
+}
+
+.intro__nom {
+  width: min(84vw, 62rem);
+  overflow: visible;
+  fill: var(--trait);
+  animation: intro-traversee 0.45s 1.5s ease-in both;
+}
+
+.intro__nom path {
+  fill: none;
+  stroke: var(--trait);
+  stroke-width: 0.7;
+  stroke-dasharray: 1;
+  animation: intro-trait 0.55s calc(0.55s + var(--i) * 0.05s) ease-out both;
+}
+
+.intro__nom use {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: intro-etoile 0.75s var(--d) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.intro__passer {
+  position: absolute;
+  right: var(--marge);
+  bottom: 2.5rem;
+}
+
+@keyframes intro-sortie {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes intro-traversee {
+  to {
+    transform: scale(2.6);
+  }
+}
+
+@keyframes intro-trait {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes intro-etoile {
+  from {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(-120deg) scale(0.4);
+  }
+}
+
 /* En-tête */
 .entete {
   position: fixed;
@@ -660,32 +732,157 @@ h3 {
   gap: 1rem 2rem;
 }
 
-/* Compétences */
+/* Compétences : une carte du ciel dont les positions (--x, --y) sont données dans le HTML, --mx et --my sur mobile */
 .competences {
   display: grid;
   align-content: center;
-  gap: clamp(2.5rem, 7vh, 5rem);
+  gap: 1.5rem;
+  padding-block: 7rem 4rem;
 }
 
-.competences__liste {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-  gap: 2.5rem 2rem;
+.competences__titre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem 3rem;
 }
 
-.competences__liste dt {
-  margin-bottom: 0.75rem;
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--trait);
+.competences__titre p {
+  max-width: 22rem;
+}
+
+.constellation {
+  position: relative;
+  height: clamp(32rem, 66svh, 46rem);
+}
+
+.constellation ul {
+  padding: 0;
+  list-style: none;
+}
+
+.constellation li,
+.famille__nom {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+}
+
+.famille__nom {
+  color: var(--texte);
   font: 400 0.9375rem var(--font-mono);
 }
 
-.competences__liste dd {
-  margin: 0;
+.constellation__traits {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--trait);
+}
+
+.trait-famille {
+  stroke-width: 1;
+  opacity: 0.6;
+}
+
+.trait-lien {
+  stroke: light-dark(var(--encre), var(--or));
+  stroke-width: 1.75;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition: stroke-dashoffset 0.25s ease-in, opacity 0.25s;
+}
+
+.trait-lien.allume {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition: stroke-dashoffset 0.7s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.1s;
+}
+
+/* Le centre du dessin tombe sur le point de la carte ; le nom se place dessous */
+.etoile,
+.astre {
+  --taille: 1.75rem;
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 0.5rem;
+  border: 0;
+  background: none;
   color: var(--titre);
-  font-family: var(--font-titre);
-  font-size: clamp(1.5rem, 2.2vw, 2rem);
-  line-height: 1.4;
+  font: 400 clamp(1.375rem, 1.9vw, 1.75rem) / 1.05 var(--font-titre);
+  text-decoration: none;
+  white-space: nowrap;
+  text-shadow: 0 0 5px var(--fond), 0 0 5px var(--fond), 0 0 8px var(--fond);
+  translate: -50% calc(var(--taille) / -2 - 0.5rem);
+  cursor: pointer;
+}
+
+.astre {
+  --taille: inherit;
+  font: 400 1rem/1.2 var(--font-texte);
+  color: var(--texte);
+}
+
+.etoile svg,
+.astre svg {
+  width: var(--taille);
+  height: var(--taille);
+  fill: var(--trait);
+  transition: scale 0.5s cubic-bezier(0.16, 1, 0.3, 1), rotate 0.7s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s;
+}
+
+.etoile.allume svg {
+  scale: 1.45;
+  rotate: 90deg;
+}
+
+.nuit .etoile.allume svg {
+  fill: var(--or);
+}
+
+.astre svg {
+  opacity: 0.55;
+}
+
+.astre.allume svg {
+  scale: 1.15;
+  opacity: 1;
+}
+
+.constellation__legende {
+  min-height: 1.5em;
+  font: 400 0.9375rem/1.5 var(--font-mono);
+}
+
+[data-projet="site"] {
+  --teinte: var(--papier);
+}
+
+/* Apparition : les étoiles s'allument, puis leurs traits se dessinent */
+.anime .constellation:not(.revelee) :is(.etoile, .astre) svg {
+  scale: 0;
+  rotate: -90deg;
+}
+
+.anime .constellation:not(.revelee) .trait-lien {
+  stroke-dashoffset: 1;
+}
+
+.anime .trait-famille {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.4s 0.2s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.anime .revelee .trait-famille {
+  stroke-dashoffset: 0;
 }
 
 /* Contact */
@@ -866,8 +1063,43 @@ h3 {
     min-height: 52svh;
   }
 
-  .competences__liste {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .intro__nom path {
+    stroke-width: 1.5;
+  }
+
+  .constellation {
+    height: 46rem;
+  }
+
+  .constellation li,
+  .famille__nom {
+    left: var(--mx);
+    top: var(--my);
+  }
+
+  .etoile {
+    --taille: 1.5rem;
+    font-size: 1.25rem;
+  }
+
+  .astre {
+    font-size: 0.9375rem;
+  }
+
+  .orbite li {
+    scale: 0.88;
+    transform-origin: 0 0;
+  }
+
+  /* Les projets reliés restent lisibles même quand leurs astres sont hors de l'écran */
+  .constellation__legende {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    min-height: 6.5em;
+    padding-block: 0.75rem 1.25rem;
+    border-top: 1px solid var(--trait);
+    background: var(--fond);
   }
 
   .formulaire label {
@@ -989,7 +1221,11 @@ html:not(.anime) .ceinture__liste {
 @media (prefers-reduced-motion: reduce) {
   .etude,
   .roche__vue,
-  .roche__vue video {
+  .roche__vue video,
+  .trait-lien,
+  .trait-lien.allume,
+  .etoile svg,
+  .astre svg {
     transition: none;
   }
 }

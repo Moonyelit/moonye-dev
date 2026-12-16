@@ -19,6 +19,11 @@
       const choix = localStorage.getItem('theme');
       const jour = choix ? choix === 'light' : matchMedia('(prefers-color-scheme: light)').matches;
       document.documentElement.classList.add(jour ? 'jour' : 'nuit');
+      // Intro : une fois par visite, jamais en mouvement réduit ni sur un lien direct vers une section
+      if (!sessionStorage.getItem('intro') && !location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('intro-en-cours');
+        sessionStorage.setItem('intro', 'vue');
+      }
     })();
   </script>
   <link rel="preconnect" href="https://use.typekit.net" crossorigin>
@@ -49,6 +54,24 @@
 
 <body>
   <a class="evitement" href="#contenu">Aller au contenu</a>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <pattern id="hachures" width="3.2" height="3.2" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)"><path d="M0 1.6H3.2" stroke="#292420" stroke-width="1.5"/></pattern>
+    </defs>
+    <symbol id="etoile" viewBox="0 0 24 24"><path d="M12 0l1.9 10.1L24 12l-10.1 1.9L12 24l-1.9-10.1L0 12l10.1-1.9z"/></symbol>
+    <symbol id="astre" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="24" fill="var(--teinte)"/>
+      <path d="M44 11.2A24 24 0 1 1 11.2 44A30 30 0 0 0 44 11.2Z" fill="url(#hachures)"/>
+      <circle cx="32" cy="32" r="24" fill="none" stroke="var(--trait)" stroke-width="1.4"/>
+    </symbol>
+  </svg>
+  <div class="intro" id="intro">
+    <svg class="intro__nom" viewBox="-12 -6 446 146" aria-hidden="true">
+      <path pathLength="1" style="--i:0" d="M0 100L9 8L37 64L66 8L76 100"/><path pathLength="1" style="--i:1" d="M125 42L151 54L156 78L134 100L106 95L94 70L125 42"/><path pathLength="1" style="--i:2" d="M203 42L229 54L234 78L212 100L184 95L172 70L203 42"/><path pathLength="1" style="--i:3" d="M254 100L252 44L255 60L278 42L298 56L300 100"/><path pathLength="1" style="--i:4" d="M316 44L338 90"/><path pathLength="1" style="--i:5" d="M362 42L338 90L322 128"/><path pathLength="1" style="--i:6" d="M378 70L418 66L408 46L390 43L376 70L384 94L402 100L420 90"/>
+      <use href="#etoile" x="-7.5" y="92.5" width="15" height="15" style="--dx:-106px;--dy:12px;--d:0.07s"/><use href="#etoile" x="3.5" y="2.5" width="11" height="11" style="--dx:-164px;--dy:-3px;--d:0.07s"/><use href="#etoile" x="30.5" y="57.5" width="13" height="13" style="--dx:-222px;--dy:-146px;--d:0.07s"/><use href="#etoile" x="60.5" y="2.5" width="11" height="11" style="--dx:-14px;--dy:-144px;--d:0.11s"/><use href="#etoile" x="70.5" y="94.5" width="11" height="11" style="--dx:-134px;--dy:-76px;--d:0.13s"/><use href="#etoile" x="119.5" y="36.5" width="11" height="11" style="--dx:146px;--dy:-165px;--d:0.20s"/><use href="#etoile" x="145.5" y="48.5" width="11" height="11" style="--dx:-124px;--dy:-42px;--d:0.17s"/><use href="#etoile" x="150.5" y="72.5" width="11" height="11" style="--dx:55px;--dy:96px;--d:0.21s"/><use href="#etoile" x="127.5" y="93.5" width="13" height="13" style="--dx:-155px;--dy:107px;--d:0.17s"/><use href="#etoile" x="99.5" y="88.5" width="13" height="13" style="--dx:121px;--dy:-141px;--d:0.14s"/><use href="#etoile" x="88.5" y="64.5" width="11" height="11" style="--dx:-199px;--dy:126px;--d:0.10s"/><use href="#etoile" x="193.5" y="32.5" width="19" height="19" style="--dx:61px;--dy:48px;--d:0.23s"/><use href="#etoile" x="219.5" y="44.5" width="19" height="19" style="--dx:110px;--dy:-37px;--d:0.22s"/><use href="#etoile" x="227.5" y="71.5" width="13" height="13" style="--dx:-11px;--dy:-149px;--d:0.25s"/><use href="#etoile" x="202.5" y="90.5" width="19" height="19" style="--dx:91px;--dy:183px;--d:0.22s"/><use href="#etoile" x="178.5" y="89.5" width="11" height="11" style="--dx:-140px;--dy:72px;--d:0.20s"/><use href="#etoile" x="164.5" y="62.5" width="15" height="15" style="--dx:-105px;--dy:60px;--d:0.19s"/><use href="#etoile" x="248.5" y="94.5" width="11" height="11" style="--dx:61px;--dy:-16px;--d:0.28s"/><use href="#etoile" x="242.5" y="34.5" width="19" height="19" style="--dx:207px;--dy:-155px;--d:0.29s"/><use href="#etoile" x="247.5" y="52.5" width="15" height="15" style="--dx:225px;--dy:166px;--d:0.28s"/><use href="#etoile" x="272.5" y="36.5" width="11" height="11" style="--dx:57px;--dy:141px;--d:0.29s"/><use href="#etoile" x="288.5" y="46.5" width="19" height="19" style="--dx:31px;--dy:176px;--d:0.29s"/><use href="#etoile" x="292.5" y="92.5" width="15" height="15" style="--dx:-237px;--dy:46px;--d:0.29s"/><use href="#etoile" x="310.5" y="38.5" width="11" height="11" style="--dx:245px;--dy:-160px;--d:0.29s"/><use href="#etoile" x="330.5" y="82.5" width="15" height="15" style="--dx:-128px;--dy:188px;--d:0.31s"/><use href="#etoile" x="352.5" y="32.5" width="19" height="19" style="--dx:248px;--dy:-149px;--d:0.32s"/><use href="#etoile" x="312.5" y="118.5" width="19" height="19" style="--dx:24px;--dy:-120px;--d:0.35s"/><use href="#etoile" x="370.5" y="62.5" width="15" height="15" style="--dx:165px;--dy:-7px;--d:0.38s"/><use href="#etoile" x="408.5" y="56.5" width="19" height="19" style="--dx:-24px;--dy:-113px;--d:0.36s"/><use href="#etoile" x="401.5" y="39.5" width="13" height="13" style="--dx:-23px;--dy:147px;--d:0.36s"/><use href="#etoile" x="380.5" y="33.5" width="19" height="19" style="--dx:-74px;--dy:-56px;--d:0.35s"/><use href="#etoile" x="369.5" y="63.5" width="13" height="13" style="--dx:169px;--dy:83px;--d:0.35s"/><use href="#etoile" x="376.5" y="86.5" width="15" height="15" style="--dx:-132px;--dy:163px;--d:0.41s"/><use href="#etoile" x="396.5" y="94.5" width="11" height="11" style="--dx:207px;--dy:158px;--d:0.41s"/><use href="#etoile" x="410.5" y="80.5" width="19" height="19" style="--dx:147px;--dy:14px;--d:0.39s"/>
+    </svg>
+    <button type="button" class="lien-mono intro__passer">Passer l'intro</button>
+  </div>
   <canvas id="ciel" aria-hidden="true"></canvas>
   <div class="cadre" aria-hidden="true"></div>
 
@@ -264,33 +287,53 @@
     </section>
 
     <section class="section competences" id="competences" aria-labelledby="titre-competences">
-      <h2 id="titre-competences">Compétences</h2>
-      <dl class="competences__liste">
-        <div>
-          <dt>Plateformes</dt>
-          <dd>Shopify</dd>
-          <dd>WordPress</dd>
-          <dd>Webflow</dd>
+      <div class="competences__titre">
+        <h2 id="titre-competences">Compétences</h2>
+        <p>Choisissez une étoile : elle se relie aux projets où je m'en suis servi.</p>
+      </div>
+      <div class="constellation">
+        <div class="famille">
+          <h3 class="famille__nom" style="--x:4%;--y:3%;--mx:0%;--my:0%">Plateformes</h3>
+          <ul>
+            <li style="--x:12%;--y:16%;--mx:15%;--my:7%"><button type="button" class="etoile" aria-pressed="false" data-projets="magimix nishikidori moutet"><svg aria-hidden="true"><use href="#etoile"/></svg>Shopify</button></li>
+            <li style="--x:27%;--y:27%;--mx:51%;--my:11%"><button type="button" class="etoile" aria-pressed="false" data-projets="eurotyre"><svg aria-hidden="true"><use href="#etoile"/></svg>WordPress</button></li>
+            <li style="--x:8%;--y:38%;--mx:85%;--my:6%"><button type="button" class="etoile" aria-pressed="false" data-projets="purse"><svg aria-hidden="true"><use href="#etoile"/></svg>Webflow</button></li>
+          </ul>
         </div>
-        <div>
-          <dt>Langages</dt>
-          <dd>HTML et CSS</dd>
-          <dd>JavaScript</dd>
-          <dd>Liquid</dd>
-          <dd>PHP et SQL</dd>
+        <div class="famille">
+          <h3 class="famille__nom" style="--x:4%;--y:54%;--mx:0%;--my:21%">Langages</h3>
+          <ul>
+            <li style="--x:12%;--y:64%;--mx:18%;--my:27%"><button type="button" class="etoile" aria-pressed="false" data-projets="magimix purse nishikidori moutet eurotyre site"><svg aria-hidden="true"><use href="#etoile"/></svg>HTML et CSS</button></li>
+            <li style="--x:28%;--y:58%;--mx:52%;--my:32%"><button type="button" class="etoile" aria-pressed="false" data-projets="magimix purse nishikidori moutet eurotyre site"><svg aria-hidden="true"><use href="#etoile"/></svg>JavaScript</button></li>
+            <li style="--x:24%;--y:82%;--mx:84%;--my:26%"><button type="button" class="etoile" aria-pressed="false" data-projets="magimix nishikidori moutet"><svg aria-hidden="true"><use href="#etoile"/></svg>Liquid</button></li>
+            <li style="--x:8%;--y:90%;--mx:81%;--my:39%"><button type="button" class="etoile" aria-pressed="false" data-projets="eurotyre"><svg aria-hidden="true"><use href="#etoile"/></svg>PHP et SQL</button></li>
+          </ul>
         </div>
-        <div>
-          <dt>Animation</dt>
-          <dd>GSAP</dd>
-          <dd>Three.js</dd>
+        <div class="famille">
+          <h3 class="famille__nom" style="--x:72%;--y:3%;--mx:0%;--my:76%">Animation</h3>
+          <ul>
+            <li style="--x:76%;--y:16%;--mx:14%;--my:83%"><button type="button" class="etoile" aria-pressed="false" data-projets="purse site"><svg aria-hidden="true"><use href="#etoile"/></svg>GSAP</button></li>
+            <li style="--x:92%;--y:30%;--mx:32%;--my:94%"><button type="button" class="etoile" aria-pressed="false" data-projets="site"><svg aria-hidden="true"><use href="#etoile"/></svg>Three.js</button></li>
+          </ul>
         </div>
-        <div>
-          <dt>Design</dt>
-          <dd>Figma</dd>
-          <dd>Photoshop</dd>
-          <dd>Illustrator</dd>
+        <div class="famille">
+          <h3 class="famille__nom" style="--x:72%;--y:48%;--mx:56%;--my:76%">Design</h3>
+          <ul>
+            <li style="--x:74%;--y:60%;--mx:62%;--my:83%"><button type="button" class="etoile" aria-pressed="false" data-projets="magimix purse nishikidori moutet"><svg aria-hidden="true"><use href="#etoile"/></svg>Figma</button></li>
+            <li style="--x:93%;--y:66%;--mx:87%;--my:88%"><button type="button" class="etoile" aria-pressed="false" data-projets=""><svg aria-hidden="true"><use href="#etoile"/></svg>Illustrator</button></li>
+            <li style="--x:80%;--y:87%;--mx:62%;--my:97%"><button type="button" class="etoile" aria-pressed="false" data-projets=""><svg aria-hidden="true"><use href="#etoile"/></svg>Photoshop</button></li>
+          </ul>
         </div>
-      </dl>
+        <ul class="orbite" aria-label="Projets">
+          <li style="--x:43%;--y:17%;--mx:14%;--my:50%;--taille:5.5rem" data-projet="magimix"><button type="button" class="astre" data-cle="magimix" data-etude="magimix" aria-haspopup="dialog" aria-label="Magimix, lire l'étude de cas"><svg aria-hidden="true"><use href="#astre"/></svg>Magimix</button></li>
+          <li style="--x:58%;--y:26%;--mx:50%;--my:47%;--taille:4.25rem" data-projet="purse"><button type="button" class="astre" data-cle="purse" data-etude="purse" aria-haspopup="dialog" aria-label="Purse, lire l'étude de cas"><svg aria-hidden="true"><use href="#astre"/></svg>Purse</button></li>
+          <li style="--x:47%;--y:48%;--mx:85%;--my:53%;--taille:4rem" data-projet="nishikidori"><button type="button" class="astre" data-cle="nishikidori" data-etude="nishikidori" aria-haspopup="dialog" aria-label="Nishikidôri, lire l'étude de cas"><svg aria-hidden="true"><use href="#astre"/></svg>Nishikidôri</button></li>
+          <li style="--x:61%;--y:59%;--mx:16%;--my:66%;--taille:4.25rem" data-projet="moutet"><button type="button" class="astre" data-cle="moutet" data-etude="moutet" aria-haspopup="dialog" aria-label="Tissage Moutet, lire l'étude de cas"><svg aria-hidden="true"><use href="#astre"/></svg>Tissage Moutet</button></li>
+          <li style="--x:43%;--y:78%;--mx:51%;--my:63%;--taille:4.5rem" data-projet="eurotyre"><button type="button" class="astre" data-cle="eurotyre" data-etude="eurotyre" aria-haspopup="dialog" aria-label="Eurotyre, lire l'étude de cas"><svg aria-hidden="true"><use href="#astre"/></svg>Eurotyre</button></li>
+          <li style="--x:59%;--y:87%;--mx:85%;--my:69%;--taille:3.5rem" data-projet="site"><a class="astre" data-cle="site" href="https://github.com/Moonyelit/moonye-dev" target="_blank" rel="noopener" aria-label="Ce portfolio, code sur GitHub"><svg aria-hidden="true"><use href="#astre"/></svg>Ce portfolio</a></li>
+        </ul>
+      </div>
+      <p class="constellation__legende" aria-live="polite"></p>
     </section>
 
     <section class="section contact" id="contact" aria-labelledby="titre-contact">

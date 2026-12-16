@@ -430,6 +430,69 @@ function creerEtoiles(nombre, reperes) {
   }));
 }
 
+/*
+ * Pluie de comètes du contact, placée directement à l'écran : chaque comète retombe en boucle à un endroit différent.
+ * `uDensite` = part des comètes visibles ; elle monte à 1 pendant la salve qui salue l'envoi du formulaire.
+ */
+function creerCometes(nombre) {
+  const geometrie = new THREE.InstancedBufferGeometry();
+  geometrie.setAttribute('position', new THREE.Float32BufferAttribute([0, -1, 0, 1, -1, 0, 1, 1, 0, 0, 1, 0], 3));
+  geometrie.setIndex([0, 1, 2, 0, 2, 3]);
+  geometrie.setAttribute('aGraine', new THREE.InstancedBufferAttribute(Float32Array.from({ length: nombre }, (_, i) => (i + Math.random()) / nombre), 1));
+  geometrie.instanceCount = nombre;
+  const cometes = new THREE.Mesh(geometrie, new THREE.ShaderMaterial({
+    transparent: true,
+    depthTest: false,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    uniforms: { uTemps: { value: 0 }, uTrait, uForce: { value: 0 }, uDensite: { value: 0.45 }, uEcran: { value: new THREE.Vector2() } },
+    vertexShader: /* glsl */ `
+      attribute float aGraine;
+      uniform float uTemps, uDensite;
+      uniform vec2 uEcran;
+      varying vec2 vTrace;
+      varying float vEclat, vLongueur;
+      float alea(float n) { return fract(sin(n * 91.345) * 47453.5453); }
+      void main() {
+        float taille = .45 + .55 * alea(aGraine + 3.0);
+        float avance = uTemps * mix(.1, .2, taille) + alea(aGraine + 5.0) * 10.0;
+        float t = fract(avance);
+        vec2 sens = normalize(vec2(-1.0, -.62));
+        vec2 travers = vec2(-sens.y, sens.x);
+        float cote = max(uEcran.x, uEcran.y);
+        // Départ au-dessus ou à droite de l'écran, pour que la pluie en couvre toute la surface
+        vec2 depart = vec2(alea(aGraine + floor(avance)) * (uEcran.x + cote) , uEcran.y + 40.0);
+        vec2 tete = depart + sens * t * cote * 2.2;
+        vLongueur = cote * .24 * taille * smoothstep(0.0, .15, t);
+        float demi = mix(8.0, 20.0, taille * taille);
+        vec2 point = tete + sens * demi - sens * position.x * (vLongueur + demi) + travers * position.y * demi;
+        vTrace = vec2(position.x * (vLongueur + demi) - demi, position.y * demi) / demi;
+        vLongueur /= demi;
+        vEclat = taille * step(alea(aGraine + 9.0), uDensite) * (1.0 - smoothstep(.7, 1.0, t));
+        gl_Position = vec4(point / uEcran * 2.0 - 1.0, 0.0, 1.0);
+      }`,
+    // Une étoile en tête, une chevelure de traits de burin qui se resserrent
+    fragmentShader: /* glsl */ `
+      uniform vec3 uTrait;
+      uniform float uForce;
+      varying vec2 vTrace;
+      varying float vEclat, vLongueur;
+      void main() {
+        vec2 p = abs(vTrace);
+        float tete = 1.0 - smoothstep(.3, .42, pow(p.x, .5) * .62 + pow(p.y, .5) * .62 - .22);
+        float q = clamp(vTrace.x / vLongueur, 0.0, 1.0);
+        float largeur = mix(.42, .16, q);
+        float lignes = 1.0 - smoothstep(.25, .6, abs(fract(vTrace.y / largeur * 1.5) - .5) * 2.0);
+        float queue = lignes * step(0.0, vTrace.x) * step(p.y, largeur) * pow(1.0 - q, 1.4) * .8;
+        float a = max(tete, queue) * vEclat * uForce;
+        if (a < .01) discard;
+        gl_FragColor = vec4(uTrait, a);
+      }`,
+  }));
+  cometes.frustumCulled = false;
+  return cometes;
+}
+
 function creerVoute(texture) {
   texture.wrapS = THREE.RepeatWrapping;
   texture.repeat.x = -2;
@@ -503,8 +566,9 @@ export async function creerObservatoire(canvas, vol) {
   const constellation = creerConstellation();
   const lune = creerLuneDuCadran();
   const etoiles = creerEtoiles(ETROIT.matches ? 800 : 1800, constellation.etoiles);
+  const cometes = creerCometes(ETROIT.matches ? 34 : 70);
   const voute = creerVoute(texture);
-  scene.add(armillaire.groupe, magimix.groupe, ...lointains.map((a) => a.groupe), ceinture.groupe, constellation.groupe, etoiles, voute);
+  scene.add(armillaire.groupe, magimix.groupe, ...lointains.map((a) => a.groupe), ceinture.groupe, constellation.groupe, etoiles, voute, cometes);
 
   let trajet = creerTrajet();
   ETROIT.addEventListener('change', () => { trajet = creerTrajet(); });
@@ -521,6 +585,7 @@ export async function creerObservatoire(canvas, vol) {
     rendu.setSize(largeur, hauteur, false);
     camera.aspect = largeur / hauteur;
     camera.updateProjectionMatrix();
+    cometes.material.uniforms.uEcran.value.set(largeur, hauteur);
     etoiles.material.uniforms.uEchelle.value = hauteur * rendu.getPixelRatio() * 0.9;
   }
   dimensionner();
@@ -532,10 +597,11 @@ export async function creerObservatoire(canvas, vol) {
   }, { passive: true });
 
   // Les anneaux arrivent en désordre et se mettent en place
+  const entree = gsap.timeline({ paused: true });
   armillaire.anneaux.forEach((a, i) => {
-    gsap.from(a.rotation, { x: `+=${2 + i * 0.5}`, z: `-=${1.5 + i * 0.3}`, duration: 2.6, ease: 'expo.out', delay: i * 0.05 });
+    entree.from(a.rotation, { x: `+=${2 + i * 0.5}`, z: `-=${1.5 + i * 0.3}`, duration: 2.6, ease: 'expo.out' }, i * 0.05);
   });
-  gsap.from(armillaire.groupe.scale, { x: 0.6, y: 0.6, z: 0.6, duration: 2.4, ease: 'expo.out' });
+  entree.from(armillaire.groupe.scale, { x: 0.6, y: 0.6, z: 0.6, duration: 2.4, ease: 'expo.out' }, 0);
 
   // Décale l'image pour laisser la place au texte : [x, y] en part de l'écran
   function decalage(e) {
@@ -592,6 +658,10 @@ export async function creerObservatoire(canvas, vol) {
     voute.position.copy(camera.position).multiplyScalar(0.75);
     etoiles.material.uniforms.uTemps.value = temps;
     voute.rotation.y = temps * 0.004;
+    const pluie = THREE.MathUtils.smoothstep(e, 13.3, 13.9);
+    cometes.visible = pluie > 0.001;
+    cometes.material.uniforms.uForce.value = pluie;
+    cometes.material.uniforms.uTemps.value = temps;
 
     rendu.render(scene, camera);
     lune.rendre(rendu, vol.lune, largeur, hauteur);
@@ -610,6 +680,12 @@ export async function creerObservatoire(canvas, vol) {
 
   return {
     rendre,
+    entrer: () => entree.play(),
+    salve() {
+      gsap.timeline()
+        .to(cometes.material.uniforms.uDensite, { value: 1, duration: 0.6 })
+        .to(cometes.material.uniforms.uDensite, { value: 0.45, duration: 2 }, 4);
+    },
     astreSous(x, y) {
       if (uPresence.value < 0.5) return null;
       visee.setFromCamera(pointeur.set((x / largeur) * 2 - 1, 1 - (y / hauteur) * 2), camera);

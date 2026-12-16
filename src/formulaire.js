@@ -35,6 +35,7 @@ export function initialiserFormulaire() {
       });
       if (!reponse.ok) throw new Error(`Formspree a répondu ${reponse.status}`);
       formulaire.reset();
+      document.dispatchEvent(new Event('message-envoye'));
       etat.textContent = 'Message envoyé, merci ! Je vous réponds dès que possible.';
     } catch (erreur) {
       console.error(erreur);

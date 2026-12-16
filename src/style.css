@@ -325,7 +325,7 @@ h3 {
 }
 
 .section h2 {
-  font-size: clamp(min(3.25rem, 14vw), 7.5vw, 7.5rem);
+  font-size: clamp(min(3.25rem, 13.5vw), 7.5vw, 7.5rem);
 }
 
 /* Accueil */
@@ -524,6 +524,11 @@ h3 {
 
 .fiche__contenu {
   width: min(32rem, 40vw);
+}
+
+/* Au clavier, une fiche reste visible même si le défilement l'a estompée */
+.fiche__contenu:has(:focus-visible) {
+  opacity: 1 !important;
 }
 
 .fiche__vue {
@@ -936,6 +941,7 @@ h3 {
 }
 
 .formulaire .bouton {
+  grid-column: 1 / -1;
   justify-self: start;
   font-size: inherit;
   font-family: inherit;
@@ -956,7 +962,8 @@ h3 {
   font-size: 1rem;
 }
 
-@media (max-width: 56rem) {
+/* Mobile et tablette en portrait ; un téléphone en paysage garde les deux colonnes */
+@media (max-width: 56rem) and (min-height: 32.01rem) {
   .accueil {
     flex-direction: column;
     justify-content: flex-end;
@@ -982,7 +989,7 @@ h3 {
   }
 
   .accueil__nom {
-    font-size: clamp(3rem, 15.5vw, 6rem);
+    font-size: clamp(2.5rem, 15vw, 6rem);
   }
 
   .accueil__intro {
@@ -1005,30 +1012,7 @@ h3 {
     display: none;
   }
 
-  .ceinture__liste {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 3.5rem;
-    padding-block: 2rem 6rem;
-  }
-
-  .roche:nth-child(3n + 2) {
-    translate: none;
-  }
-
-  .etude__page {
-    padding-top: 1.25rem;
-  }
-
-  .etude__vues {
-    grid-template-columns: minmax(0, 1fr) 30%;
-  }
-
-  .traversee {
-    height: 70vh;
-  }
-
-  .apropos,
-  .contact {
+  .apropos {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -1061,6 +1045,34 @@ h3 {
     align-content: start;
     gap: 0.75rem;
     min-height: 52svh;
+  }
+}
+
+@media (max-width: 56rem) {
+  .ceinture__liste {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3.5rem;
+    padding-block: 2rem 6rem;
+  }
+
+  .roche:nth-child(3n + 2) {
+    translate: none;
+  }
+
+  .etude__page {
+    padding-top: 1.25rem;
+  }
+
+  .etude__vues {
+    grid-template-columns: minmax(0, 1fr) 30%;
+  }
+
+  .traversee {
+    height: 70vh;
+  }
+
+  .contact {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .intro__nom path {
@@ -1143,6 +1155,48 @@ h3 {
 
   .menu .lien-mono {
     margin-top: 1.5rem;
+  }
+}
+
+@media (max-width: 56rem) and (max-height: 32rem) {
+  .accueil {
+    padding-block: 4.5rem 1.5rem;
+  }
+
+  .accueil__intro {
+    max-width: 42vw;
+    margin: 1rem 0 1.25rem;
+  }
+
+  .accueil__photo {
+    right: 5vw;
+  }
+
+  .fiche__vue {
+    display: none;
+  }
+
+  .cadran__anneau text {
+    display: none;
+  }
+
+  .constellation__legende {
+    position: static;
+    min-height: 0;
+  }
+}
+
+@media (max-width: 22rem) {
+  .etoile {
+    font-size: 1.0625rem;
+  }
+
+  .astre {
+    font-size: 0.8125rem;
+  }
+
+  #recaptcha {
+    zoom: 0.88;
   }
 }
 
@@ -1230,7 +1284,7 @@ html:not(.anime) .ceinture__liste {
   }
 }
 
-@media (max-width: 56rem) {
+@media (max-width: 56rem) and (min-height: 32.01rem) {
   html:not(.anime) .accueil::before {
     inset: 5rem 0 auto;
     width: min(92vw, 52svh);

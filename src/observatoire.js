@@ -13,7 +13,10 @@ import carteDuCiel from './images/carte-du-ciel.webp';
 THREE.ColorManagement.enabled = false;
 
 const C = { encre: '#292420', terre: '#574b43', papier: '#fbf1e1', sable: '#f0d09a', or: '#e09b2b' };
-const ETROIT = matchMedia('(max-width: 56rem)');
+const ETROIT = matchMedia('(max-width: 56rem) and (min-height: 32.01rem)');
+const PETIT = matchMedia('(max-width: 56rem)');
+// Rend la main au navigateur entre deux morceaux de la scène, pour que la page reste fluide pendant sa construction
+const souffler = () => new Promise((suite) => { setTimeout(suite); });
 const TAU = Math.PI * 2;
 const DERNIERE_ETAPE = 14;
 
@@ -558,15 +561,19 @@ export async function creerObservatoire(canvas, vol) {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 260);
+  await souffler();
   const armillaire = creerArmillaire();
+  await souffler();
   const magimix = creerMagimix();
   const lointains = ['purse', 'nishikidori', 'moutet', 'eurotyre'].map((nom, i) =>
     creerAstre(ASTRES[nom], i * 1.7));
-  const ceinture = creerCeinture(ETROIT.matches ? 90 : 190);
+  await souffler();
+  const ceinture = creerCeinture(PETIT.matches ? 90 : 190);
   const constellation = creerConstellation();
   const lune = creerLuneDuCadran();
-  const etoiles = creerEtoiles(ETROIT.matches ? 800 : 1800, constellation.etoiles);
-  const cometes = creerCometes(ETROIT.matches ? 34 : 70);
+  await souffler();
+  const etoiles = creerEtoiles(PETIT.matches ? 800 : 1800, constellation.etoiles);
+  const cometes = creerCometes(PETIT.matches ? 34 : 70);
   const voute = creerVoute(texture);
   scene.add(armillaire.groupe, magimix.groupe, ...lointains.map((a) => a.groupe), ceinture.groupe, constellation.groupe, etoiles, voute, cometes);
 
@@ -577,11 +584,12 @@ export async function creerObservatoire(canvas, vol) {
   const suivi = { x: 0, y: 0 };
   let largeur = 0;
   let hauteur = 0;
+  let ratio = Math.min(devicePixelRatio, PETIT.matches ? 1.75 : 2);
 
   function dimensionner() {
     largeur = innerWidth;
     hauteur = canvas.clientHeight;
-    rendu.setPixelRatio(Math.min(devicePixelRatio, ETROIT.matches ? 1.75 : 2));
+    rendu.setPixelRatio(ratio);
     rendu.setSize(largeur, hauteur, false);
     camera.aspect = largeur / hauteur;
     camera.updateProjectionMatrix();
@@ -612,7 +620,21 @@ export async function creerObservatoire(canvas, vol) {
     return [depart[0] * a + arrivee[0] * b, depart[1] * a + arrivee[1] * b];
   }
 
+  // Appareil trop lent (moins de 27 images/s) : le ciel perd en finesse jusqu'à redevenir fluide
+  const cadence = { duree: 1 / 60, precedente: 0, depuis: 0 };
+  function adapterFinesse(temps) {
+    const ecart = temps - cadence.precedente;
+    cadence.precedente = temps;
+    if (ecart > 0.25) cadence.depuis = temps;
+    else cadence.duree += (ecart - cadence.duree) * 0.05;
+    if (temps - cadence.depuis < 2 || cadence.duree < 1 / 27 || ratio <= 0.8) return;
+    ratio = Math.max(0.8, ratio * 0.8);
+    Object.assign(cadence, { duree: 1 / 60, depuis: temps });
+    dimensionner();
+  }
+
   function rendre(temps) {
+    adapterFinesse(temps);
     const e = vol.etape();
     const p = e / DERNIERE_ETAPE;
     suivi.x += (souris.x - suivi.x) * 0.045;
@@ -667,6 +689,8 @@ export async function creerObservatoire(canvas, vol) {
     lune.rendre(rendu, vol.lune, largeur, hauteur);
   }
 
+  // Compile les matières hors du fil principal quand le navigateur le permet
+  await rendu.compileAsync(scene, camera);
   rendre(0);
   canvas.classList.add('pret');
 

@@ -12,6 +12,8 @@
   <meta property="og:locale" content="fr_FR">
   <meta property="og:url" content="https://moonyelit.github.io/moonye-dev/">
   <meta property="og:title" content="Élodie Fougerouse, développeuse front-end">
+  <meta property="og:image" content="https://moonyelit.github.io/moonye-dev/partage.jpg">
+  <meta name="twitter:card" content="summary_large_image">
   <meta property="og:description" content="Sites Shopify, WordPress et Webflow.">
   <script>
     // Choix enregistré s'il existe, sinon réglage clair / sombre de l'appareil
@@ -19,25 +21,40 @@
       const choix = localStorage.getItem('theme');
       const jour = choix ? choix === 'light' : matchMedia('(prefers-color-scheme: light)').matches;
       document.documentElement.classList.add(jour ? 'jour' : 'nuit');
+      // Posé avant le premier affichage : la version statique et ses images de fond ne se chargent pas pour rien
+      const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduit && window.WebGL2RenderingContext) document.documentElement.classList.add('anime');
+      addEventListener('error', ({ target }) => {
+        if (target.type === 'module') document.documentElement.classList.remove('anime');
+      }, true);
       // Intro : une fois par visite, jamais en mouvement réduit ni sur un lien direct vers une section
-      if (!sessionStorage.getItem('intro') && !location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (!sessionStorage.getItem('intro') && !location.hash && !reduit) {
         document.documentElement.classList.add('intro-en-cours');
         sessionStorage.setItem('intro', 'vue');
       }
     })();
   </script>
   <link rel="preconnect" href="https://use.typekit.net" crossorigin>
-  <link rel="stylesheet" href="https://use.typekit.net/ean4ozv.css">
-  <link rel="icon" type="image/png" href="./images/Logo - 32x32.png" sizes="32x32">
+  <link rel="preload" as="style" href="https://use.typekit.net/ean4ozv.css" onload="this.rel = 'stylesheet'">
+  <noscript><link rel="stylesheet" href="https://use.typekit.net/ean4ozv.css"></noscript>
+  <link rel="preload" as="font" type="font/woff2" href="/css/fonts/regards-webfont.woff2" crossorigin>
+  <link rel="icon" type="image/png" href="/src/images/favicon.png" sizes="64x64">
   <link rel="stylesheet" href="/src/style.css">
   <script type="module" src="/src/main.js"></script>
 
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-CBDDWWE856"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag() { dataLayer.push(arguments); }
     gtag('js', new Date());
-    if (location.hostname === 'moonyelit.github.io') gtag('config', 'G-CBDDWWE856');
+    // Mesure d'audience : en ligne seulement, et après l'affichage de la page
+    if (location.hostname === 'moonyelit.github.io') {
+      gtag('config', 'G-CBDDWWE856');
+      addEventListener('load', () => setTimeout(() => {
+        const script = document.createElement('script');
+        script.src = 'https://www.googletagmanager.com/gtag/js?id=G-CBDDWWE856';
+        document.head.append(script);
+      }, 3000));
+    }
   </script>
   <script type="application/ld+json">
     {
@@ -97,7 +114,7 @@
           <a class="bouton" href="./Documents/CV - FOUGEROUSE Elodie.pdf" target="_blank" rel="noopener">Lire mon CV</a>
         </div>
       </div>
-      <img class="accueil__photo" src="/src/images/elodie.webp" width="900" height="1458" fetchpriority="high"
+      <img class="accueil__photo" src="/src/images/elodie.webp" srcset="/src/images/elodie-540.webp 540w, /src/images/elodie.webp 900w" sizes="(max-width: 56rem) 34svh, 50svh" width="900" height="1458" fetchpriority="high"
         alt="Élodie Fougerouse, cheveux roux et lunettes rondes, une tasse entre les mains">
     </section>
 

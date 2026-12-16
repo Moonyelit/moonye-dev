@@ -14,9 +14,12 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const racine = document.documentElement;
 const mouvementReduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const ETROIT = matchMedia('(max-width: 56rem)');
+// Portrait étroit : textes sous l'image. Un téléphone en paysage garde les deux colonnes (mêmes seuils dans style.css).
+const PORTRAIT = '(max-width: 56rem) and (min-height: 32.01rem)';
+const ETROIT = matchMedia(PORTRAIT);
 // Du dernier quartier (-2) à la pleine lune (4), en passant par la nouvelle lune (0)
 const PREMIERE_PHASE = -2;
+const etudes = [...document.querySelectorAll('.etude')];
 let observatoire;
 let lenis;
 
@@ -56,7 +59,10 @@ dessinerCadran(document.querySelector('.cadran__disque'));
 
 function webglDisponible() {
   try {
-    return Boolean(document.createElement('canvas').getContext('webgl2'));
+    // Sans carte graphique, le rendu 3D serait trop lent : la version statique prend le relais
+    const contexte = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+    contexte?.getExtension('WEBGL_lose_context')?.loseContext();
+    return Boolean(contexte);
   } catch {
     return false;
   }
@@ -64,23 +70,24 @@ function webglDisponible() {
 
 const intro = attendreIntro();
 if (!mouvementReduit && webglDisponible()) animer();
+else racine.classList.remove('anime');
 
 async function animer() {
-  racine.classList.add('anime');
-
   lenis = new Lenis({ autoRaf: false, anchors: { duration: 2.8 } });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((temps) => lenis.raf(temps * 1000));
   gsap.ticker.lagSmoothing(0);
 
   const vol = orchestrerScroll();
+  // Les polices d'Adobe arrivent après l'affichage et changent la hauteur des textes
+  document.fonts.addEventListener('loadingdone', () => ScrollTrigger.refresh());
   Promise.all([intro, document.fonts.ready]).then(revelerNom);
 
   try {
     const { creerObservatoire } = await import('./observatoire.js');
     observatoire = await creerObservatoire(document.querySelector('#ciel'), vol);
     observatoire.changerMode(racine.classList.contains('jour'), true);
-    gsap.ticker.add(observatoire.rendre);
+    gsap.ticker.add(dessiner);
     intro.then(observatoire.entrer);
     document.addEventListener('message-envoye', observatoire.salve);
     rendreAstresCliquables();
@@ -91,8 +98,13 @@ async function animer() {
   }
 }
 
+// Une étude de cas ouverte couvre tout l'écran : le ciel se met en pause derrière.
+function dessiner(temps) {
+  if (!etudes.some((etude) => etude.open)) observatoire.rendre(temps);
+}
+
 function passerEnStatique() {
-  if (observatoire) gsap.ticker.remove(observatoire.rendre);
+  gsap.ticker.remove(dessiner);
   ScrollTrigger.getAll().forEach((t) => t.kill(true));
   racine.classList.remove('anime');
   racine.style.removeProperty('--voile');
@@ -190,7 +202,7 @@ function orchestrerScroll() {
       },
     });
     // Sur mobile, la fiche s'efface avant de passer sur l'astre.
-    gsap.matchMedia().add('(max-width: 56rem)', () => {
+    gsap.matchMedia().add(PORTRAIT, () => {
       gsap.fromTo(contenu, { opacity: 1 }, { opacity: 0, ease: 'none', scrollTrigger: { trigger: contenu, start: 'top 46%', end: 'top 26%', scrub: true } });
     });
   });
@@ -214,7 +226,7 @@ function orchestrerLune(scrub) {
   const etapes = gsap.utils.toArray('.parcours__etape');
   gsap.set('.cadran__roue', { rotation: -45 * PREMIERE_PHASE, svgOrigin: '0 0' });
 
-  gsap.matchMedia().add({ etroit: '(max-width: 56rem)', large: '(min-width: 56.01rem)' }, ({ conditions }) => {
+  gsap.matchMedia().add({ etroit: PORTRAIT, large: `not all and ${PORTRAIT}` }, ({ conditions }) => {
     const repere = conditions.etroit ? 'top 62%' : 'center center';
     const tl = gsap.timeline({
       defaults: { ease: 'sine.inOut', duration: 0.6 },

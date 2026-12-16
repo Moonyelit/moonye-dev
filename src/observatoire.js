@@ -1,0 +1,509 @@
+/*
+ * Scène 3D de l'observatoire : sphère armillaire, carte du ciel, constellation des projets.
+ * Tout est construit en code et rendu comme une gravure : l'ombre est faite de hachures d'encre.
+ * La caméra suit une courbe dont `vol.etape()` donne la position : chaque nombre entier est un point de passage
+ * (0 = accueil, 4 = constellation, 7 = Magimix, 8 = compétences, 9 = contact).
+ */
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import gsap from 'gsap';
+import carteDuCiel from './images/carte-du-ciel.webp';
+
+// Les couleurs de la charte sortent telles quelles, sans conversion linéaire.
+THREE.ColorManagement.enabled = false;
+
+const C = { encre: '#292420', terre: '#574b43', papier: '#fbf1e1', sable: '#f0d09a', or: '#e09b2b' };
+const ETROIT = matchMedia('(max-width: 56rem)');
+const TAU = Math.PI * 2;
+const DERNIERE_ETAPE = 9;
+
+// Teintes relevées sur le site de chaque marque, un peu rabattues pour rester dans l'encre et le papier.
+const ASTRES = {
+  magimix: { position: new THREE.Vector3(9, 2.5, -30), rayon: 2.9, teinte: '#b3222a' },
+  purse: { position: new THREE.Vector3(21, 7, -47), rayon: 1.7, teinte: '#58c4ab' },
+  nishikidori: { position: new THREE.Vector3(4, 11, -60), rayon: 1.5, teinte: C.papier, anneau: '#b8402c' },
+  moutet: { position: new THREE.Vector3(-13, 5, -54), rayon: 1.6, teinte: '#3d6288' },
+  eurotyre: { position: new THREE.Vector3(-20, -5, -68), rayon: 1.8, teinte: '#f0c22e' },
+};
+
+/* ---------- Matière gravée ---------- */
+
+const uTrait = { value: new THREE.Color(C.sable) };
+
+function matiereGravee({ clair, encre = C.encre, hachures = 26, graduations = 0, relief = 0, teinte = false }) {
+  return new THREE.ShaderMaterial({
+    side: THREE.DoubleSide,
+    userData: { couleurFixe: teinte || clair === C.or },
+    uniforms: {
+      uTeinte: { value: teinte ? 1 : 0 },
+      uClair: { value: new THREE.Color(clair) },
+      uEncre: { value: new THREE.Color(encre) },
+      uHachures: { value: hachures },
+      uGraduations: { value: graduations },
+      uRelief: { value: relief },
+    },
+    vertexShader: /* glsl */ `
+      attribute float aBande;
+      varying vec3 vObjet;
+      varying vec3 vNormale;
+      varying vec3 vVue;
+      varying float vBande;
+      void main() {
+        vObjet = position;
+        vBande = aBande;
+        vNormale = normalMatrix * normal;
+        vec4 vue = modelViewMatrix * vec4(position, 1.0);
+        vVue = vue.xyz;
+        gl_Position = projectionMatrix * vue;
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uClair, uEncre;
+      uniform float uHachures, uGraduations, uRelief, uTeinte;
+      varying vec3 vObjet, vNormale, vVue;
+      varying float vBande;
+
+      float alea(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+      float bruit(vec3 p) {
+        vec3 i = floor(p), f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        return mix(
+          mix(mix(alea(i), alea(i + vec3(1,0,0)), f.x), mix(alea(i + vec3(0,1,0)), alea(i + vec3(1,1,0)), f.x), f.y),
+          mix(mix(alea(i + vec3(0,0,1)), alea(i + vec3(1,0,1)), f.x), mix(alea(i + vec3(0,1,1)), alea(i + vec3(1,1,1)), f.x), f.y),
+          f.z);
+      }
+      float nuages(vec3 p) { return bruit(p) * .55 + bruit(p * 2.1) * .3 + bruit(p * 4.3) * .15; }
+
+      // Trait parallèle dont l'épaisseur suit l'ombre ; au loin, il fond en un gris moyen.
+      float hachure(float coord, float epaisseur) {
+        float flou = fwidth(coord);
+        float d = abs(fract(coord) - .5) * 2.0;
+        float trait = 1.0 - smoothstep(epaisseur - flou * 2.0, epaisseur + flou * 2.0, d);
+        return mix(trait, epaisseur, smoothstep(.25, .6, flou));
+      }
+
+      void main() {
+        vec3 n = normalize(vNormale) * (gl_FrontFacing ? 1.0 : -1.0);
+        vec3 versOeil = normalize(-vVue);
+        float lumiere = dot(n, normalize(vec3(-.55, .6, .62))) * .5 + .5;
+        float ombre = 1.0 - smoothstep(.12, .95, lumiere);
+        float taches = uRelief > 0.0 ? nuages(vObjet * uRelief) : .5;
+        if (uRelief > 0.0) ombre += smoothstep(.5, .72, taches) * .42 - smoothstep(.5, .28, taches) * .12;
+
+        vec3 h = vObjet * uHachures;
+        float onde = (taches - .5) * 3.0;
+        float encre = hachure(h.y + h.x * .25 + onde, clamp(ombre * .95, 0.0, .92));
+        encre = max(encre, hachure(h.x * .8 - h.y * .7 + h.z * .4, clamp((ombre - .55) * 1.5, 0.0, .8)));
+
+        if (uGraduations > 0.0) {
+          float angle = atan(vObjet.z, vObjet.x) / ${TAU.toFixed(6)} * uGraduations;
+          float flou = fwidth(angle);
+          float pres = abs(fract(angle + .5) - .5);
+          float dizaine = step(abs(mod(floor(angle + .5), 10.0)), .5);
+          float hauteur = mix(.28, .6, dizaine);
+          float trait = (1.0 - smoothstep(.06, .06 + flou * 1.5, pres)) * step(1.0 - hauteur, vBande);
+          encre = max(encre, trait * (1.0 - smoothstep(.3, .9, flou)));
+          encre = max(encre, 1.0 - smoothstep(.03, .05, min(vBande, 1.0 - vBande)));
+        }
+
+        // Contour à l'encre des astres
+        if (uRelief > 0.0) encre = max(encre, 1.0 - smoothstep(.12, .2, dot(n, versOeil)));
+
+        // Astre coloré : la lumière est gravée en traits de papier dans l'aplat, comme une estampe en deux passages
+        vec3 papier = vec3(.984, .945, .882);
+        float gouge = hachure(h.y + h.x * .25 + onde + .5, clamp((lumiere - .5) * 1.7 - (taches - .5) * .9, 0.0, .82));
+        float eclat = mix(smoothstep(.82, 1.0, lumiere) * .7, gouge, uTeinte);
+        vec3 teinte = mix(uClair, papier, eclat);
+        gl_FragColor = vec4(mix(teinte, uEncre, clamp(encre, 0.0, 1.0)), 1.0);
+      }`,
+  });
+}
+
+/* ---------- Sphère armillaire ---------- */
+
+function avecBande(geometrie, valeur) {
+  const { position } = geometrie.attributes;
+  const bande = new Float32Array(position.count);
+  for (let i = 0; i < position.count; i++) bande[i] = valeur(position.getX(i), position.getY(i), position.getZ(i));
+  geometrie.setAttribute('aBande', new THREE.BufferAttribute(bande, 1));
+  geometrie.deleteAttribute('uv');
+  return geometrie;
+}
+
+// Anneau plein à section rectangulaire, d'axe Y.
+function anneau(interieur, exterieur, hauteur) {
+  const largeur = (x, y, z) => (Math.hypot(x, z) - interieur) / (exterieur - interieur);
+  const hauteurRelative = (x, y) => y / hauteur + 0.5;
+  const face = (sens) => {
+    const g = new THREE.RingGeometry(interieur, exterieur, 160, 1);
+    g.rotateX(-sens * Math.PI / 2);
+    g.translate(0, sens * hauteur / 2, 0);
+    return avecBande(g, largeur);
+  };
+  const paroi = (rayon, sens) => {
+    const g = new THREE.CylinderGeometry(rayon, rayon, hauteur, 160, 1, true);
+    if (sens < 0) {
+      g.scale(-1, 1, 1);
+      g.computeVertexNormals();
+    }
+    return avecBande(g, hauteurRelative);
+  };
+  return mergeGeometries([face(1), face(-1), paroi(exterieur, 1), paroi(interieur, -1)]);
+}
+
+function ajouter(parent, geometrie, matiere) {
+  if (!geometrie.attributes.aBande) avecBande(geometrie, () => 0.5);
+  const maille = new THREE.Mesh(geometrie, matiere);
+  parent.add(maille);
+  return maille;
+}
+
+function bandeZodiaque(rayon, hauteur) {
+  const toile = document.createElement('canvas');
+  toile.width = 4096;
+  toile.height = 96;
+  const ctx = toile.getContext('2d');
+  const signes = ['ARIES', 'TAURUS', 'GEMINI', 'CANCER', 'LEO', 'VIRGO', 'LIBRA', 'SCORPIO', 'SAGITTARIUS', 'CAPRICORNUS', 'AQUARIUS', 'PISCES'];
+  ctx.fillStyle = '#fff';
+  ctx.font = '54px Regards, serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.letterSpacing = '10px';
+  signes.forEach((signe, i) => ctx.fillText(signe, (i + 0.5) * (4096 / 12), 46));
+  const texture = new THREE.CanvasTexture(toile);
+  texture.anisotropy = 8;
+  return new THREE.Mesh(
+    new THREE.CylinderGeometry(rayon, rayon, hauteur, 160, 1, true),
+    new THREE.MeshBasicMaterial({ color: C.encre, alphaMap: texture, transparent: true, depthWrite: false }),
+  );
+}
+
+function creerArmillaire() {
+  const groupe = new THREE.Group();
+  const or = matiereGravee({ clair: C.sable, hachures: 22 });
+  const orGradue = matiereGravee({ clair: C.sable, hachures: 22, graduations: 180 });
+  const orSombre = matiereGravee({ clair: C.or, hachures: 24 });
+
+  const horizon = ajouter(groupe, anneau(2.42, 2.86, 0.09), orGradue);
+  const meridien = ajouter(groupe, anneau(2.2, 2.4, 0.1), orGradue);
+  meridien.rotation.x = Math.PI / 2;
+
+  // Cage céleste : tourne autour de l'axe du monde
+  const cage = new THREE.Group();
+  const inclinaison = new THREE.Group();
+  inclinaison.rotation.z = -0.41;
+  inclinaison.add(cage);
+  groupe.add(inclinaison);
+
+  const R = 2.1;
+  const parallele = (latitude, epaisseur) => {
+    const r = Math.cos(latitude) * R;
+    const m = ajouter(cage, anneau(r - 0.07, r, epaisseur), or);
+    m.position.y = Math.sin(latitude) * R;
+    return m;
+  };
+  const anneaux = [parallele(0, 0.16), parallele(0.41, 0.07), parallele(-0.41, 0.07), parallele(1.16, 0.07), parallele(-1.16, 0.07)];
+  for (const angle of [0, Math.PI / 2]) {
+    const colure = ajouter(cage, anneau(R - 0.06, R, 0.09), or);
+    colure.rotation.set(Math.PI / 2, 0, angle);
+    anneaux.push(colure);
+  }
+
+  const ecliptique = new THREE.Group();
+  ajouter(ecliptique, anneau(R - 0.1, R - 0.02, 0.34), orGradue);
+  ecliptique.add(bandeZodiaque(R - 0.012, 0.24));
+  ecliptique.rotation.x = 0.41;
+  cage.add(ecliptique);
+  anneaux.push(ecliptique);
+
+  ajouter(cage, new THREE.CylinderGeometry(0.025, 0.025, 5.3, 12), orSombre);
+  for (const sens of [1, -1]) {
+    const pointe = ajouter(cage, new THREE.ConeGeometry(0.09, 0.32, 16), orSombre);
+    pointe.position.y = sens * 2.75;
+    if (sens < 0) pointe.rotation.x = Math.PI;
+  }
+  ajouter(cage, new THREE.SphereGeometry(0.42, 64, 48), matiereGravee({ clair: C.papier, hachures: 60, relief: 5 }));
+
+  return { groupe, cage, anneaux: [horizon, meridien, ...anneaux] };
+}
+
+/* ---------- Astres et constellation ---------- */
+
+function creerAstre({ position, rayon, teinte, anneau: couleurAnneau }, graine) {
+  const groupe = new THREE.Group();
+  groupe.position.copy(position);
+  const boule = ajouter(groupe, new THREE.SphereGeometry(rayon, 96, 64), matiereGravee({ clair: teinte, hachures: 15 / rayon * 2, relief: 3.2 / rayon, teinte: true }));
+  boule.rotation.y = graine;
+  if (couleurAnneau) {
+    const disque = ajouter(groupe, anneau(rayon * 1.4, rayon * 1.7, 0.04), matiereGravee({ clair: couleurAnneau, hachures: 14, teinte: true }));
+    disque.rotation.set(0.35, 0, 0.35);
+  }
+  return { groupe, boule };
+}
+
+function creerMagimix() {
+  const astre = creerAstre(ASTRES.magimix, 1.2);
+  const { rayon } = ASTRES.magimix;
+  const disque = new THREE.Group();
+  ajouter(disque, anneau(rayon * 1.42, rayon * 1.75, 0.05), matiereGravee({ clair: C.sable, hachures: 12, graduations: 120 }));
+  ajouter(disque, anneau(rayon * 1.82, rayon * 1.88, 0.04), matiereGravee({ clair: ASTRES.magimix.teinte, hachures: 12, teinte: true }));
+  disque.rotation.set(0.32, 0, -0.3);
+  astre.groupe.add(disque);
+
+  const lunes = new THREE.Group();
+  [[1.22, 0.24, 0.6], [1.3, 0.14, 3.6]].forEach(([distance, r, angle]) => {
+    const lune = ajouter(lunes, new THREE.SphereGeometry(r, 40, 28), matiereGravee({ clair: C.papier, hachures: 40, relief: 5 }));
+    lune.position.set(Math.cos(angle) * rayon * distance, 0.3, Math.sin(angle) * rayon * distance);
+  });
+  lunes.rotation.z = 0.2;
+  astre.groupe.add(lunes);
+  return { ...astre, disque, lunes };
+}
+
+function creerConstellation() {
+  const p = (...c) => new THREE.Vector3(...c);
+  const points = [
+    p(-1.5, -1, -8), p(-3.5, 1.8, -14), p(1.5, 3.2, -20),
+    ...Object.values(ASTRES).map((a) => a.position),
+  ];
+  const trait = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.8 });
+  trait.color = uTrait.value;
+  const groupe = new THREE.Group();
+  const segments = points.slice(1).map((fin, i) => {
+    const debut = points[i];
+    const maille = new THREE.Line(new THREE.BufferGeometry().setFromPoints([p(0, 0, 0), p(0, 1, 0)]), trait);
+    maille.position.copy(debut);
+    maille.quaternion.setFromUnitVectors(p(0, 1, 0), fin.clone().sub(debut).normalize());
+    maille.userData.longueur = debut.distanceTo(fin);
+    groupe.add(maille);
+    return maille;
+  });
+  return {
+    groupe,
+    trait,
+    etoiles: points.slice(0, 3),
+    tracer(avancee) {
+      segments.forEach((s, i) => {
+        const part = THREE.MathUtils.clamp(avancee * segments.length - i, 0, 1);
+        s.visible = part > 0;
+        s.scale.y = Math.max(part, 0.001) * s.userData.longueur;
+      });
+    },
+  };
+}
+
+/* ---------- Ciel ---------- */
+
+function creerEtoiles(nombre, reperes) {
+  const positions = [];
+  const tailles = [];
+  const hasard = (a, b) => a + Math.random() * (b - a);
+  for (let i = 0; i < nombre; i++) {
+    positions.push(hasard(-45, 45), hasard(-24, 28), hasard(-85, 4));
+    tailles.push(Math.random() < 0.06 ? hasard(0.5, 0.9) : hasard(0.1, 0.3));
+  }
+  reperes.forEach((r) => {
+    positions.push(r.x, r.y, r.z);
+    tailles.push(1.1);
+  });
+  const geometrie = new THREE.BufferGeometry();
+  geometrie.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometrie.setAttribute('aTaille', new THREE.Float32BufferAttribute(tailles, 1));
+  return new THREE.Points(geometrie, new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: { uTemps: { value: 0 }, uTrait, uEchelle: { value: 1 } },
+    vertexShader: /* glsl */ `
+      attribute float aTaille;
+      uniform float uTemps, uEchelle;
+      varying float vEclat;
+      void main() {
+        vec4 vue = modelViewMatrix * vec4(position, 1.0);
+        gl_Position = projectionMatrix * vue;
+        gl_PointSize = min(aTaille * uEchelle / -vue.z, uEchelle * .09);
+        vEclat = (.65 + .35 * sin(uTemps * 1.4 + position.x * 7.0 + position.y * 3.0)) * smoothstep(1.0, 5.0, -vue.z);
+      }`,
+    // Étoile à quatre branches, comme sur les cartes anciennes
+    fragmentShader: /* glsl */ `
+      uniform vec3 uTrait;
+      varying float vEclat;
+      void main() {
+        vec2 p = abs(gl_PointCoord - .5) * 2.0;
+        float branches = 1.0 - smoothstep(.3, .42, pow(p.x, .5) * .62 + pow(p.y, .5) * .62 - .22);
+        float coeur = 1.0 - smoothstep(.1, .2, length(p));
+        float a = max(branches, coeur) * vEclat;
+        if (a < .02) discard;
+        gl_FragColor = vec4(uTrait, a);
+      }`,
+  }));
+}
+
+function creerVoute(texture) {
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.repeat.x = -2;
+  const voute = new THREE.Mesh(
+    new THREE.CylinderGeometry(95, 95, 122, 64, 1, true),
+    new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      transparent: true,
+      depthWrite: false,
+      uniforms: { uCarte: { value: texture }, uTrait, uForce: { value: 0.2 } },
+      vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: /* glsl */ `
+        uniform sampler2D uCarte;
+        uniform vec3 uTrait;
+        uniform float uForce;
+        varying vec2 vUv;
+        void main() {
+          float clarte = texture2D(uCarte, vec2(-vUv.x * 2.0, vUv.y)).r;
+          float bords = smoothstep(0.0, .25, vUv.y) * smoothstep(1.0, .75, vUv.y);
+          gl_FragColor = vec4(uTrait, smoothstep(.22, .8, clarte) * uForce * bords);
+        }`,
+    }),
+  );
+  voute.renderOrder = -1;
+  return voute;
+}
+
+/* ---------- Vol de la caméra ---------- */
+
+function creerTrajet() {
+  const v = (x, y, z) => new THREE.Vector3(x, y, z);
+  const m = ASTRES.magimix.position;
+  const position = new THREE.CatmullRomCurve3([
+    v(0, 0.9, 9.2), v(0.2, 0.55, 5), v(0.75, 0.35, 1.2), v(0.6, 0.3, -2.4),
+    v(-2.2, 0.8, -8), v(-3, 2.6, -14), v(2, 4.4, -19.5), v(m.x - 1.5, m.y + 1.6, m.z + 14.5),
+    v(4, 10, -14), v(0, 4, -12),
+  ], false, 'centripetal');
+  const regard = new THREE.CatmullRomCurve3([
+    v(0, 0, 0), v(0, 0.1, -1), v(0, 0.2, -4), v(0, 0.8, -12),
+    v(1, 1.6, -20), v(5, 2.4, -28), m.clone(), m.clone(),
+    v(2, 18, -75), v(-4, -14, -75),
+  ], false, 'centripetal');
+  return { position, regard };
+}
+
+/* ---------- Assemblage ---------- */
+
+export async function creerObservatoire(canvas, vol) {
+  const [texture] = await Promise.all([
+    new THREE.TextureLoader().loadAsync(carteDuCiel),
+    document.fonts.load('54px Regards'),
+  ]);
+
+  const rendu = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  rendu.outputColorSpace = THREE.LinearSRGBColorSpace;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 260);
+  const armillaire = creerArmillaire();
+  const magimix = creerMagimix();
+  const lointains = ['purse', 'nishikidori', 'moutet', 'eurotyre'].map((nom, i) =>
+    creerAstre(ASTRES[nom], i * 1.7));
+  const constellation = creerConstellation();
+  const etoiles = creerEtoiles(ETROIT.matches ? 500 : 1100, constellation.etoiles);
+  const voute = creerVoute(texture);
+  scene.add(armillaire.groupe, magimix.groupe, ...lointains.map((a) => a.groupe), constellation.groupe, etoiles, voute);
+
+  const trajet = creerTrajet();
+  const regard = new THREE.Vector3();
+  const souris = { x: 0, y: 0 };
+  const suivi = { x: 0, y: 0 };
+  let largeur = 0;
+  let hauteur = 0;
+
+  function dimensionner() {
+    largeur = innerWidth;
+    hauteur = canvas.clientHeight;
+    rendu.setPixelRatio(Math.min(devicePixelRatio, ETROIT.matches ? 1.75 : 2));
+    rendu.setSize(largeur, hauteur, false);
+    camera.aspect = largeur / hauteur;
+    camera.updateProjectionMatrix();
+    etoiles.material.uniforms.uEchelle.value = hauteur * rendu.getPixelRatio() * 0.9;
+  }
+  dimensionner();
+  addEventListener('resize', dimensionner);
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    souris.x = (e.clientX / innerWidth) * 2 - 1;
+    souris.y = (e.clientY / innerHeight) * 2 - 1;
+  }, { passive: true });
+
+  // Les anneaux arrivent en désordre et se mettent en place
+  armillaire.anneaux.forEach((a, i) => {
+    gsap.from(a.rotation, { x: `+=${2 + i * 0.5}`, z: `-=${1.5 + i * 0.3}`, duration: 2.6, ease: 'expo.out', delay: i * 0.05 });
+  });
+  gsap.from(armillaire.groupe.scale, { x: 0.6, y: 0.6, z: 0.6, duration: 2.4, ease: 'expo.out' });
+
+  // Décale l'image pour laisser la place au texte : [x, y] en part de l'écran
+  function decalage(e) {
+    const depart = ETROIT.matches ? [0, -0.15] : [0.23, 0.02];
+    const arrivee = ETROIT.matches ? [0, -0.27] : [-0.27, 0];
+    const a = 1 - THREE.MathUtils.smoothstep(e, 0.14, 1.4);
+    const b = THREE.MathUtils.smoothstep(e, 5, 7) * (1 - THREE.MathUtils.smoothstep(e, 7.1, 8));
+    return [depart[0] * a + arrivee[0] * b, depart[1] * a + arrivee[1] * b];
+  }
+
+  function rendre(temps) {
+    const e = vol.etape();
+    const p = e / DERNIERE_ETAPE;
+    suivi.x += (souris.x - suivi.x) * 0.045;
+    suivi.y += (souris.y - suivi.y) * 0.045;
+
+    trajet.position.getPoint(p, camera.position);
+    trajet.regard.getPoint(p, regard);
+    if (ETROIT.matches) {
+      const recul = 1 - THREE.MathUtils.smoothstep(e, 0, 1);
+      const recul2 = THREE.MathUtils.smoothstep(e, 5.25, 7) * (1 - THREE.MathUtils.smoothstep(e, 7.1, 8));
+      camera.position.z += recul * 4.5 + recul2 * 13;
+    }
+    camera.position.x += suivi.x * 0.25;
+    camera.position.y -= suivi.y * 0.18;
+    camera.lookAt(regard);
+    camera.rotateZ(Math.sin(Math.min(e / 7, 1) * Math.PI) * -0.16);
+
+    const [dx, dy] = decalage(e);
+    camera.setViewOffset(largeur, hauteur, -dx * largeur, -dy * hauteur, largeur, hauteur);
+
+    armillaire.groupe.rotation.set(0.16 + suivi.y * 0.22, suivi.x * 0.45 + 0.35, 0);
+    armillaire.cage.rotation.y = temps * 0.1 + e * 0.7;
+    armillaire.groupe.visible = e < 4.2;
+    magimix.boule.rotation.y = 1.2 + temps * 0.06;
+    magimix.disque.rotation.y = temps * 0.03;
+    magimix.lunes.rotation.y = temps * 0.12;
+    // Les astres s'éteignent derrière les sections de texte (À propos, Compétences, Contact)
+    const presence = e < 3.5
+      ? 1 - THREE.MathUtils.smoothstep(e, 2.2, 3.4)
+      : THREE.MathUtils.smoothstep(e, 3.95, 4.3) * (1 - THREE.MathUtils.smoothstep(e, 7.1, 7.6));
+    [magimix, ...lointains].forEach(({ groupe }) => {
+      groupe.visible = presence > 0.001;
+      groupe.scale.setScalar(Math.max(presence, 0.001));
+    });
+    constellation.trait.opacity = presence * 0.8;
+    lointains.forEach((a) => { a.boule.rotation.y += 0.0008; });
+    constellation.tracer(THREE.MathUtils.smoothstep(e, 0.9, 7));
+    etoiles.material.uniforms.uTemps.value = temps;
+    voute.rotation.y = temps * 0.004;
+
+    rendu.render(scene, camera);
+  }
+
+  rendre(0);
+  canvas.classList.add('pret');
+
+  return {
+    rendre,
+    changerMode(jour, immediat = false) {
+      const cible = new THREE.Color(jour ? C.encre : C.sable);
+      gsap.to(uTrait.value, { r: cible.r, g: cible.g, b: cible.b, duration: immediat ? 0 : 0.8 });
+      gsap.to(voute.material.uniforms.uForce, { value: jour ? 0.26 : 0.2, duration: immediat ? 0 : 0.8 });
+      const clair = new THREE.Color(jour ? C.papier : C.sable);
+      scene.traverse(({ material }) => {
+        const u = material?.uniforms?.uClair;
+        if (!u || material.userData.couleurFixe) return;
+        u.origine ??= u.value.clone();
+        const c = jour ? clair : u.origine;
+        gsap.to(u.value, { r: c.r, g: c.g, b: c.b, duration: immediat ? 0 : 0.8 });
+      });
+    },
+  };
+}

@@ -1,0 +1,675 @@
+@font-face {
+  font-family: "Regards";
+  src: url("../css/fonts/regards-webfont.woff2") format("woff2"),
+       url("../css/fonts/regards-webfont.woff") format("woff");
+  font-display: swap;
+}
+
+:root {
+  --encre: #292420;
+  --terre: #574b43;
+  --papier: #fbf1e1;
+  --sable: #f0d09a;
+  --or: #e09b2b;
+
+  --font-titre: "Regards", "ivyora-display", serif;
+  --font-texte: "quasimoda", "ivyora-text", sans-serif;
+  --font-mono: "logic-monospace", monospace;
+
+  --marge: clamp(1.5rem, 5vw, 5.5rem);
+
+  /* Couleur du projet affiché ; --voile en teinte légèrement le fond à son approche */
+  --teinte: #a51a23;
+  --voile: 0%;
+
+  color-scheme: light dark;
+  --fond: color-mix(in oklab, var(--teinte) var(--voile), light-dark(var(--sable), var(--encre)));
+  --texte: light-dark(var(--encre), var(--papier));
+  --titre: light-dark(var(--encre), var(--sable));
+  --trait: light-dark(var(--encre), var(--sable));
+}
+
+.nuit {
+  color-scheme: dark;
+}
+
+.jour {
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html {
+  background: var(--fond);
+  color: var(--texte);
+}
+
+body {
+  font-family: var(--font-texte);
+  font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.25rem);
+  line-height: 1.55;
+  overflow-x: clip;
+}
+
+/* Grain de papier */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 2 -.6'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-titre);
+  font-weight: 400;
+  line-height: 0.98;
+  color: var(--titre);
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 2px solid var(--or);
+  outline-offset: 4px;
+}
+
+.evitement {
+  position: fixed;
+  top: -5rem;
+  left: 1.5rem;
+  z-index: 20;
+  padding: 0.75rem 1.25rem;
+  background: var(--papier);
+  color: var(--encre);
+}
+
+.evitement:focus {
+  top: 1.5rem;
+}
+
+#ciel {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+#ciel.pret {
+  opacity: 1;
+}
+
+/* Cadre gradué, comme une planche d'atlas */
+.cadre {
+  --pas: 1rem;
+  position: fixed;
+  inset: 10px;
+  z-index: 4;
+  pointer-events: none;
+  border: 1px solid var(--trait);
+  opacity: 0.55;
+}
+
+.cadre::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 6px;
+  border: 0;
+  background:
+    repeating-linear-gradient(90deg, var(--trait) 0 1px, transparent 1px var(--pas)),
+    repeating-linear-gradient(0deg, var(--trait) 0 1px, transparent 1px var(--pas));
+  background-size: 100% 6px, 6px 100%;
+  background-repeat: repeat-x, repeat-y;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+[tabindex="-1"]:focus {
+  outline: none;
+}
+
+/* En-tête */
+.entete {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.75rem var(--marge) 2.5rem;
+  background: linear-gradient(var(--fond) 35%, transparent);
+}
+
+.logo {
+  font-family: var(--font-titre);
+  font-size: 1.75rem;
+  line-height: 1;
+  color: var(--titre);
+  text-decoration: none;
+}
+
+.lien-mono {
+  padding: 0.5rem 0;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  color: inherit;
+  font: 400 0.875rem var(--font-mono);
+  cursor: pointer;
+}
+
+.menu {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.25rem, 2.6vw, 2.5rem);
+}
+
+.menu a {
+  padding: 0.5rem 0;
+  color: inherit;
+  font-size: 1.0625rem;
+  text-decoration: none;
+  background: linear-gradient(var(--or), var(--or)) 0 85% / 0 2px no-repeat;
+  transition: background-size 0.3s ease;
+}
+
+.menu a:hover,
+.menu a[aria-current] {
+  background-size: 100% 2px;
+}
+
+.menu .lien-mono {
+  min-width: 8.5em;
+}
+
+.menu-bouton {
+  display: none;
+}
+
+.boutons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.bouton {
+  display: inline-block;
+  padding: 0.8rem 1.5rem;
+  border: 1px solid var(--trait);
+  color: var(--texte);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.bouton:hover,
+.bouton--plein {
+  background: var(--trait);
+  color: var(--fond);
+}
+
+.bouton--plein:hover {
+  background: var(--papier);
+  border-color: var(--papier);
+  color: var(--encre);
+}
+
+.bouton--teinte {
+  background: var(--teinte);
+  border-color: var(--teinte);
+  color: var(--papier);
+}
+
+.bouton--teinte:hover {
+  background: var(--papier);
+  border-color: var(--papier);
+  color: var(--encre);
+}
+
+.section {
+  position: relative;
+  min-height: 100svh;
+  padding: 8rem var(--marge) 6rem;
+}
+
+.section h2 {
+  font-size: clamp(3.25rem, 7.5vw, 7.5rem);
+}
+
+/* Accueil */
+.accueil {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 100svh;
+  padding: 6rem var(--marge) 4rem;
+  overflow: clip;
+}
+
+.accueil__texte {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 46rem);
+}
+
+.accueil__nom {
+  font-size: clamp(3.25rem, 7vw, 8.5rem);
+  white-space: nowrap;
+}
+
+.accueil__intro {
+  max-width: 27rem;
+  margin: 2rem 0 2.25rem;
+}
+
+.accueil__photo {
+  position: absolute;
+  z-index: 1;
+  right: 9vw;
+  bottom: 0;
+  width: auto;
+  height: min(80svh, 62vw);
+  transform-origin: 50% 100%;
+}
+
+/* Espace de scroll pendant lequel la caméra traverse la sphère */
+.traversee {
+  height: 130vh;
+}
+
+/* À propos */
+.apropos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 5vw;
+}
+
+.apropos__texte {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 34rem;
+}
+
+.apropos__texte h2 {
+  margin-bottom: 1rem;
+}
+
+.apropos__lune {
+  justify-self: center;
+  width: min(100%, 78svh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: url("../images/bg-orbit.webp") center / cover;
+}
+
+.jour .apropos__lune {
+  background-image: url("../images/bg-orbit2.webp");
+}
+
+/* Voyage vers les projets */
+.voyage {
+  position: relative;
+  height: 340vh;
+}
+
+/* Point d'arrivée du lien « Voir mes projets » : le moment où le titre est affiché */
+.voyage__ancre {
+  position: absolute;
+  top: 15.6%;
+}
+
+.voyage__scene {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: clip;
+}
+
+.voyage__titre {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 1rem;
+  padding: 0 var(--marge) 14vh;
+}
+
+.voyage__titre h2 {
+  font-size: clamp(3.5rem, 9vw, 9rem);
+}
+
+.fiche {
+  position: absolute;
+  inset: 5rem var(--marge) 2rem auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  width: min(32rem, 40vw);
+}
+
+.fiche__vue {
+  overflow: hidden;
+  width: min(100%, 58vh);
+  margin-bottom: 1.5rem;
+  border: 1px solid var(--trait);
+  background: var(--sable);
+}
+
+.fiche__vue img {
+  width: 100%;
+  filter: grayscale(1) contrast(1.1);
+  mix-blend-mode: multiply;
+  transition: filter 0.5s ease;
+}
+
+.fiche__vue:hover img {
+  filter: none;
+  mix-blend-mode: normal;
+}
+
+.fiche h3 {
+  font-size: clamp(2.75rem, 5vw, 4.5rem);
+}
+
+.fiche__technos {
+  margin: 0.5rem 0 1rem;
+  font: 400 0.9375rem var(--font-mono);
+}
+
+.fiche .bouton {
+  margin-top: 1.5rem;
+}
+
+/* Compétences */
+.competences {
+  display: grid;
+  align-content: center;
+  gap: clamp(2.5rem, 7vh, 5rem);
+}
+
+.competences__liste {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 2.5rem 2rem;
+}
+
+.competences__liste dt {
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--trait);
+  font: 400 0.9375rem var(--font-mono);
+}
+
+.competences__liste dd {
+  margin: 0;
+  color: var(--titre);
+  font-family: var(--font-titre);
+  font-size: clamp(1.5rem, 2.2vw, 2rem);
+  line-height: 1.4;
+}
+
+/* Contact */
+.contact {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-content: center;
+  gap: 3rem 6vw;
+}
+
+.contact__texte h2 {
+  margin-bottom: 1.5rem;
+}
+
+.contact a,
+.pied a {
+  color: inherit;
+  text-underline-offset: 0.25em;
+}
+
+.formulaire {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.formulaire label {
+  display: grid;
+  gap: 0.4rem;
+  align-content: start;
+  font-size: 1rem;
+}
+
+.formulaire__large {
+  grid-column: 1 / -1;
+}
+
+.formulaire input,
+.formulaire textarea {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--trait);
+  border-radius: 0;
+  background: var(--fond);
+  color: var(--texte);
+  font: inherit;
+}
+
+.formulaire textarea {
+  resize: vertical;
+}
+
+.formulaire .bouton {
+  justify-self: start;
+  font-size: inherit;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.formulaire__etat:empty {
+  display: none;
+}
+
+.pied {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 2rem var(--marge) 3rem;
+  font-size: 1rem;
+}
+
+@media (max-width: 56rem) {
+  .accueil {
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    padding-bottom: 2.5rem;
+  }
+
+  .accueil__photo {
+    right: 50%;
+    top: 5.5rem;
+    bottom: auto;
+    height: 54svh;
+    margin-right: calc(54svh * -0.309);
+    mask: linear-gradient(#000 55%, transparent 80%);
+  }
+
+  .accueil__texte::before {
+    content: "";
+    position: absolute;
+    inset: -3rem calc(var(--marge) * -1) -2.5rem;
+    z-index: -1;
+    background: linear-gradient(transparent, var(--fond) 5rem);
+  }
+
+  .voyage__ancre {
+    top: 6.5%;
+  }
+
+  .accueil__nom {
+    font-size: clamp(3rem, 15.5vw, 6rem);
+  }
+
+  .accueil__intro {
+    margin: 1rem 0 1.25rem;
+  }
+
+  .voyage {
+    height: 260vh;
+  }
+
+  .fiche {
+    inset: auto var(--marge) 2rem;
+    width: auto;
+  }
+
+  .fiche__vue {
+    display: none;
+  }
+
+  .traversee {
+    height: 70vh;
+  }
+
+  .apropos,
+  .contact {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .apropos__lune {
+    width: min(100%, 24rem);
+  }
+
+  .competences__liste {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .formulaire label {
+    grid-column: 1 / -1;
+  }
+
+  .menu-bouton {
+    display: block;
+    z-index: 1;
+  }
+
+  .logo {
+    z-index: 1;
+  }
+
+  .menu {
+    position: fixed;
+    inset: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 1rem;
+    padding: 6rem var(--marge) 3rem;
+    background: var(--fond);
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.3s ease, visibility 0.3s;
+  }
+
+  .menu.ouvert {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .menu a {
+    color: var(--titre);
+    font-family: var(--font-titre);
+    font-size: clamp(2.5rem, 12vw, 4rem);
+    line-height: 1.1;
+  }
+
+  .menu .lien-mono {
+    margin-top: 1.5rem;
+  }
+}
+
+/* Version statique : mouvement réduit, sans WebGL ou sans JavaScript */
+html:not(.anime) .accueil::before {
+  content: "";
+  position: absolute;
+  right: 2vw;
+  bottom: 0;
+  width: min(60vw, 86svh);
+  aspect-ratio: 1223 / 1413;
+  background: url("../images/bg-globe2.webp") center / contain no-repeat;
+  mix-blend-mode: lighten;
+}
+
+html.jour:not(.anime) .accueil::before {
+  background-image: url("../images/bg-globe.webp");
+  mix-blend-mode: darken;
+}
+
+html:not(.anime) .traversee {
+  display: none;
+}
+
+html:not(.anime) .voyage__ancre {
+  top: 0;
+}
+
+html:not(.anime) .voyage,
+html:not(.anime) .voyage__scene {
+  position: relative;
+  height: auto;
+}
+
+html:not(.anime) .voyage__scene {
+  padding: 6rem var(--marge);
+}
+
+html:not(.anime) .voyage__titre,
+html:not(.anime) .fiche {
+  position: static;
+  width: auto;
+  max-width: 44rem;
+  margin-inline: auto;
+}
+
+html:not(.anime) .voyage__titre {
+  margin-bottom: 4rem;
+}
+
+html:not(.anime) .fiche__vue {
+  display: block;
+}
+
+html:not(.anime) .voyage__titre {
+  padding-inline: 0;
+}
+
+@media (max-width: 56rem) {
+  html:not(.anime) .accueil::before {
+    inset: 5rem 0 auto;
+    width: min(92vw, 52svh);
+    margin-inline: auto;
+  }
+}

@@ -2,3 +2,5 @@ config.php
 _archive_originals/
 .claude/
 .impeccable/
+node_modules/
+dist/

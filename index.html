@@ -3,375 +3,166 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-
-  <title>FOUGEROUSE Élodie | Web Developer in France</title>
-  <meta name="description" content="FOUGEROUSE Élodie — Développeuse web front-end (Shopify, WordPress, Webflow) | Portfolio.">
-  <meta name="keywords"
-    content="Web Developer, France, Élodie Fougerouse, Développeur Web, Portfolio, HTML, CSS, JavaScript, Front-end, UI/UX">
-  <meta name="robots" content="index, follow">
-
-  <!-- URL canonique -->
-  <link rel="canonical" href="https://moonyelit.github.io/moonye-dev/index.html">
-
-  <!-- Open Graph -->
-  <meta property="og:title" content="FOUGEROUSE Élodie | Web Developer in France | Portfolio">
-  <meta property="og:description" content="FOUGEROUSE Élodie — Développeuse web front-end (Shopify, WordPress, Webflow).">
-
-  <meta name="author" content="FOUGEROUSE Élodie">
-  <meta name="designer" content="FOUGEROUSE Élodie">
-
-  <link rel="preload" href="https://use.typekit.net/ean4ozv.css" as="style">
+  <title>Élodie Fougerouse, développeuse front-end | Moonye</title>
+  <meta name="description" content="Élodie Fougerouse, développeuse front-end chez AXOME : sites Shopify, WordPress et Webflow. Portfolio, compétences et contact.">
+  <meta name="author" content="Élodie Fougerouse">
+  <link rel="canonical" href="https://moonyelit.github.io/moonye-dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:url" content="https://moonyelit.github.io/moonye-dev/">
+  <meta property="og:title" content="Élodie Fougerouse, développeuse front-end">
+  <meta property="og:description" content="Sites Shopify, WordPress et Webflow.">
+  <script>
+    // Choix enregistré s'il existe, sinon réglage clair / sombre de l'appareil
+    (() => {
+      const choix = localStorage.getItem('theme');
+      const jour = choix ? choix === 'light' : matchMedia('(prefers-color-scheme: light)').matches;
+      document.documentElement.classList.add(jour ? 'jour' : 'nuit');
+    })();
+  </script>
+  <link rel="preconnect" href="https://use.typekit.net" crossorigin>
   <link rel="stylesheet" href="https://use.typekit.net/ean4ozv.css">
-
-  <!-- CUSTOM CSS et JAVASCRIPT -->
-  <link href="css/style.css?v=1" rel="stylesheet" type="text/css">
-  <link href="css/index.css?v=1" rel="stylesheet" type="text/css">
-  <link href="css/responsive/index-responsive.css?v=1" rel="stylesheet" type="text/css">
-  <link href="css/background/background.css" rel="stylesheet" type="text/css">
-  <link href="css/skills-css/skills.css" rel="stylesheet" type="text/css">
-
-  <script defer src="js/script.js"></script>
-  <script defer src="js/index.js"></script>
-
-  <!-- BOX ICONS  -->
-  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
-
   <link rel="icon" type="image/png" href="./images/Logo - 32x32.png" sizes="32x32">
-  <link rel="icon" type="image/png" href="/images/Logo - 16x16.png" sizes="16x16">
+  <link rel="stylesheet" href="/src/style.css">
+  <script type="module" src="/src/main.js"></script>
 
-  <!-- GOOGLE ANALYTICS -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-CBDDWWE856"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag() { dataLayer.push(arguments); }
     gtag('js', new Date());
-    gtag('config', 'G-CBDDWWE856');
+    if (location.hostname === 'moonyelit.github.io') gtag('config', 'G-CBDDWWE856');
   </script>
-
-  <!-- SCROLL REVEAL -->
-  <script src="https://unpkg.com/scrollreveal"></script>
-
-  <!-- Google reCAPTCHA -->
-  <script async defer src="https://www.google.com/recaptcha/api.js"></script>
-
-  <!-- Données structurées pour le SEO -->
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "Person",
       "name": "Élodie Fougerouse",
       "jobTitle": "Développeuse front-end",
-      "url": "https://moonyelit.github.io/moonye-dev/index.html",
-      "sameAs": [
-        "https://www.linkedin.com/in/elodie-fougerouse-034772210/"
-      ]
+      "url": "https://moonyelit.github.io/moonye-dev/",
+      "worksFor": { "@type": "Organization", "name": "AXOME", "url": "https://www.axome.com/" },
+      "sameAs": ["https://www.linkedin.com/in/elodie-fougerouse-034772210/", "https://github.com/Moonyelit"]
     }
   </script>
 </head>
 
 <body>
-  <!-- LOADER -->
-  <div id="loader">
-    <div class="water"></div>
-  </div>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <canvas id="ciel" aria-hidden="true"></canvas>
+  <div class="cadre" aria-hidden="true"></div>
 
-  <!-- HEADER DESIGN -->
-  <header class="header">
-    <a href="#" class="logo">Moonye.</a>
-
-    <nav class="navbar" role="navigation">
-      <a href="#home" class="active">HOME</a>
-      <a href="#about">À PROPOS</a>
-      <a href="#services">SERVICES</a>
-      <a href="#portfolio">PORTFOLIO</a>
-      <a href="#contact">CONTACT</a>
+  <header class="entete">
+    <a href="#accueil" class="logo">Moonye.</a>
+    <button type="button" class="lien-mono menu-bouton" id="menu-bouton" aria-expanded="false" aria-controls="menu">Menu</button>
+    <nav class="menu" id="menu" aria-label="Menu principal">
+      <a href="#apropos">À propos</a>
+      <a href="#projets">Projets</a>
+      <a href="#competences">Compétences</a>
+      <a href="#contact">Contact</a>
+      <button type="button" class="lien-mono" id="bascule">Voir de jour</button>
     </nav>
-
-    <div class="icons">
-      <div class="bx bx-moon" id="darkMode-icon" role="button" tabindex="0" aria-label="Activer/désactiver le mode sombre"></div>
-      <div class="bx bx-menu" id="menu-icon" role="button" tabindex="0" aria-label="Ouvrir le menu"></div>
-    </div>
   </header>
 
-  <!-- HERO SECTION DESIGN -->
-  <main class="sky">
-    <div class="stars"></div>
-    <div class="stars2"></div>
-    <div class="stars3"></div>
-    <div class="comet"></div>
-
-    <section class="home" id="home">
-      <div class="orbit orbit-1"></div>
-      <div class="home-content">
-
-        <div class="section-title">
-          <span class="intro-text">Hello, I am</span>
-          <h1>Élodie Fougerouse</h1>
-        </div>
-        <p>
-          Après une reconversion dans le développement web, un domaine qui m’inspire profondément,
-          <span>je suis devenue développeuse web chez AXOME en 2025.</span>
-          Développeuse front-end, je crée des sites sur Shopify, WordPress et Webflow.
-          Chaque jour, je transforme des idées en projets concrets et captivants, avec toujours la même envie d’apprendre.
-        </p>
-
-
-
-        <div class="social-media">
-          <!-- Liens avec aria-label -->
-          <!-- <a href="#" aria-label="Facebook"><i class="bx bxl-facebook"></i></a> -->
-          <!-- <a href="#" aria-label="Twitter"><i class="bx bxl-twitter"></i></a> -->
-          <a href="#" aria-label="Instagram" target="_blank" rel="noopener noreferrer"><i
-              class="bx bxl-instagram-alt"></i></a>
-          <a href="https://www.linkedin.com/in/elodie-fougerouse-034772210/" aria-label="LinkedIn" target="_blank"
-            rel="noopener noreferrer"><i class="bx bxl-linkedin"></i></a>
-        </div>
-
-        <div class="home-boutons">
-          <a href="./Documents/CV - FOUGEROUSE Elodie.pdf" class="btn" target="_blank" rel="noopener noreferrer">
-            Voir mon CV
-          </a>
-          <a href="#portfolio" class="btn">Mes projets</a>
+  <main id="contenu" tabindex="-1">
+    <section class="accueil" id="accueil">
+      <div class="accueil__texte">
+        <h1 class="accueil__nom">Élodie <br>Fougerouse</h1>
+        <p class="accueil__intro">Développeuse front-end chez AXOME, je crée des sites sur Shopify, WordPress et Webflow.</p>
+        <div class="boutons">
+          <a class="bouton bouton--plein" href="#projets">Voir mes projets</a>
+          <a class="bouton" href="./Documents/CV - FOUGEROUSE Elodie.pdf" target="_blank" rel="noopener">Lire mon CV</a>
         </div>
       </div>
+      <img class="accueil__photo" src="/src/images/elodie.webp" width="900" height="1458" fetchpriority="high"
+        alt="Élodie Fougerouse, cheveux roux et lunettes rondes, une tasse entre les mains">
+    </section>
 
-      <div class="profession-container">
-        <div class="profession-box">
-          <div class="profession" style="--i:0;">
-            <i class="bx bx-code-alt"></i>
-            <p class="profession-title">Front-end Developer</p>
-          </div>
-          <div class="profession" style="--i:1;">
-            <i class="bx bx-palette"></i>
-            <p class="profession-title">Web Designer</p>
-          </div>
-          <div class="profession" style="--i:2;">
-            <i class="bx bx-pencil"></i>
-            <p class="profession-title">Illustrator</p>
-          </div>
-          <div class="profession" style="--i:3;">
-            <i class="bx bxs-cloud"></i>
-            <p class="profession-title">Dreamer</p>
-          </div>
-          <div class="circle"></div>
-        </div>
+    <div class="traversee" aria-hidden="true"></div>
+
+    <section class="section apropos" id="apropos" aria-labelledby="titre-apropos">
+      <div class="apropos__texte">
+        <h2 id="titre-apropos">À propos</h2>
+        <p>Licence en arts plastiques, master en arts numériques, puis plusieurs années comme assistante dentaire, où la créativité me manquait.</p>
+        <p>Je me suis reconvertie dans le développement web pour allier logique et imagination. Depuis 2025, je suis développeuse front-end chez AXOME.</p>
       </div>
-      <div class="overlay"></div>
+      <div class="apropos__lune" aria-hidden="true"></div>
+    </section>
 
-      <div class="home-img">
-        <img src="./images/home.webp" alt="Photo de profil de Élodie Fougerouse" width="1089" height="1764">
+    <section class="voyage" aria-labelledby="titre-projets">
+      <div class="voyage__ancre" id="projets"></div>
+      <div class="voyage__scene">
+        <div class="voyage__titre">
+          <h2 id="titre-projets">Mes projets</h2>
+          <p>Chaque astre est un site sur lequel j'ai travaillé.</p>
+        </div>
+
+        <article class="fiche" data-projet="magimix">
+          <figure class="fiche__vue">
+            <img src="/src/images/magimix-desktop.webp" width="1200" height="750" loading="lazy"
+              alt="Page d'accueil de magimix.fr, une enfant croque un biscuit de Noël près d'un robot cuiseur">
+          </figure>
+          <h3>Magimix</h3>
+          <p class="fiche__technos">Shopify, Liquid, JavaScript</p>
+          <p>Refonte de la boutique en ligne de la marque d'électroménager. J'ai travaillé sur l'ensemble du projet, en équipe chez AXOME.</p>
+          <a class="bouton bouton--teinte" href="https://www.magimix.fr/" target="_blank" rel="noopener">Visiter magimix.fr</a>
+        </article>
       </div>
     </section>
 
-    <!-- ABOUT SECTION DESIGN -->
-    <section class="about" id="about">
-      <div class="about-img">
-        <img class="about-yellow" src="./images/about2.webp" alt="Ma photo de profil dans un triangle jaune" width="1089" height="1764">
-        <img class="about-black" src="./images/about3.webp" alt="Ma photo de profil dans un triangle noir" width="1089" height="1764">
-      </div>
-
-      <div class="about-content">
-        <!-- Le titre "À propos de" n'est plus dans un h2 mais dans un bloc décoratif -->
-        <div class="about-title">
-          <span>À propos de</span> <span class="span2">Moi</span>
+    <section class="section competences" id="competences" aria-labelledby="titre-competences">
+      <h2 id="titre-competences">Compétences</h2>
+      <dl class="competences__liste">
+        <div>
+          <dt>Plateformes</dt>
+          <dd>Shopify</dd>
+          <dd>WordPress</dd>
+          <dd>Webflow</dd>
         </div>
-        <!-- Le rôle est désormais mis en avant en h1 -->
-        <h1 class="Dev-web">Je suis développeuse front-end !</h1>
-        <p>
-          J’ai toujours été à l’aise avec l’informatique, c’est comme un langage naturel pour moi. Avec le temps, j’ai
-          réalisé que créer sur le web était ce qui me passionnait le plus. Aujourd’hui développeuse front-end
-          en alternance chez AXOME, je donne vie à des designs qui parlent aux utilisateurs.
-        </p>
-
-        <a href="./FRONT-END/about-me.html" class="btn2">En savoir plus</a>
-      </div>
+        <div>
+          <dt>Langages</dt>
+          <dd>HTML et CSS</dd>
+          <dd>JavaScript</dd>
+          <dd>Liquid</dd>
+          <dd>PHP et SQL</dd>
+        </div>
+        <div>
+          <dt>Animation</dt>
+          <dd>GSAP</dd>
+          <dd>Three.js</dd>
+        </div>
+        <div>
+          <dt>Design</dt>
+          <dd>Figma</dd>
+          <dd>Photoshop</dd>
+          <dd>Illustrator</dd>
+        </div>
+      </dl>
     </section>
 
-    <!-- SERVICES SECTION DESIGN -->
-    <section class="services" id="services">
-      <div class="angel angel-1"></div>
-
-      <h2 class="heading">Mes<span> Services</span></h2>
-
-      <div class="services-container">
-        <div class="services-box">
-          <i class="bx bx-code-alt"></i>
-          <h3>Web Development</h3>
-          <p>
-            J’aime donner vie à des sites qui ne sont pas seulement beaux, mais qui racontent une histoire et offrent
-            une vraie expérience utilisateur.
-          </p>
-          <!-- <a href="#" class="btn">En savoir plus</a> -->
-        </div>
-        <div class="services-box">
-          <i class="bx bxs-paint"></i>
-          <h3>Graphic Design</h3>
-          <p>
-            Créer des visuels, c’est bien plus qu’un simple dessin : c’est transmettre une idée, une identité. J’adore
-            jouer avec les couleurs et les formes pour donner un vrai caractère aux projets.
-          </p>
-          <!-- <a href="#" class="btn">En savoir plus</a> -->
-        </div>
-        <div class="services-box">
-          <i class="bx bx-layout"></i>
-          <h3>UI/UX Design</h3>
-          <p>
-            L’interface d’un site, c’est comme une première impression. J’aime concevoir des designs simples et
-            intuitifs qui accueillent les utilisateurs comme s’ils étaient chez eux.
-          </p>
-          <!-- <a href="#" class="btn">En savoir plus</a> -->
-        </div>
+    <section class="section contact" id="contact" aria-labelledby="titre-contact">
+      <div class="contact__texte">
+        <h2 id="titre-contact">Contact</h2>
+        <p>Un projet, une question ? Écrivez-moi.</p>
+        <p><a href="https://www.linkedin.com/in/elodie-fougerouse-034772210/" target="_blank" rel="noopener">LinkedIn</a></p>
+        <p><a href="https://github.com/Moonyelit" target="_blank" rel="noopener">GitHub</a></p>
       </div>
-    </section>
-
-    <!-- PORTFOLIO SECTION DESIGN -->
-    <section class="portfolio" id="portfolio">
-      <h2 class="heading">Derniers <span>Projets</span></h2>
-
-      <div class="portfolio-container">
-        <div class="portfolio-box">
-          <video class="portfolio-preview" data-src="images/GIF/video/Suikoden.mp4" muted loop playsinline preload="none" aria-label="Aperçu vidéo du jeu Suikoden"></video>
-          <div class="portfolio-layer">
-            <h3>Suikoden - Rumble Royal </h3>
-            <p>
-              Royal Rumble - Suikoden II Edition -- Un jeu au tour par tour inspiré de Suikoden II. Incarnez Riou, Nanami, Viktor et Sierra dans leur combat contre Neclord.
-            </p>
-
-            <div class="portfolio-links">
-              <a href="https://royal-rumble-suikoden.vercel.app/"><i class="bx bx-link-external"></i></a>
-              <a href="https://github.com/Moonyelit/Royal-Rumble"><i class="bx bxl-github"></i></a>
-            </div>
-          </div>
-        </div>
-
-        <div class="portfolio-box">
-          <video class="portfolio-preview" data-src="images/GIF/video/PlaceAleatoire.mp4" muted loop playsinline preload="none" aria-label="Aperçu vidéo du site de place aléatoire"></video>
-          <div class="portfolio-layer">
-            <h3>Site Place Aléatoire</h3>
-            <p>
-              Site permettant de créer sa salle de classe et ajouter les noms des élèves pour pouvoir les placer
-              aléatoirement.
-            </p>
-
-
-            <div class="portfolio-links">
-              <a href="https://moonyelit.github.io/G404-PlaceAleatoire/"><i class="bx bx-link-external"></i></a>
-              <a href="https://github.com/Moonyelit/G404-PlaceAleatoire"><i class="bx bxl-github"></i></a>
-            </div>
-          </div>
-        </div>
-
-        <div class="portfolio-box">
-          <video class="portfolio-preview" data-src="images/GIF/video/LuxuryServices.mp4" muted loop playsinline preload="none" aria-label="Aperçu vidéo du site Luxury Services"></video>
-          <div class="portfolio-layer">
-            <h3>Luxury Services</h3>
-            <p>
-              Luxury Services est un site fictif conçu pour permettre aux utilisateurs de s'inscrire à des emplois
-              fictifs de haute qualité. Ce projet a été développé comme un exercice pour maîtriser le framework Symfony.
-            </p>
-
-            <div class="portfolio-links">
-              <a href="https://elodie-fouger-luxury-services.pro4.garage404.com/"><i
-                  class="bx bx-link-external"></i></a>
-              <a href="https://github.com/Moonyelit/Luxury_404"><i class="bx bxl-github"></i></a>
-            </div>
-          </div>
-        </div>
-
-        <div class="portfolio-box">
-          <video class="portfolio-preview" data-src="images/GIF/video/QUIZ.mp4" muted loop playsinline preload="none" aria-label="Aperçu vidéo du jeu QUIZ"></video>
-          <div class="portfolio-layer">
-            <h3>QUIZ</h3>
-            <p>
-              Application web de quiz interactive développée avec Symfony 7.1. Testez vos connaissances avec un système
-              de quiz dynamique incluant un timer de 30 secondes par question et un système de points basé sur la
-              rapidité des réponses. Projet réalisé pour approfondir la maîtrise de la POO et de Symfony. </p>
-            <div class="portfolio-links">
-              <a href="https://www.elodie-quiz404.pro4.garage404.com/"><i class="bx bx-link-external"></i></a>
-              <a href="https://github.com/Moonyelit/QUIZ"><i class="bx bxl-github"></i></a>
-            </div>
-          </div>
-        </div>
-
-        <div class="portfolio-box">
-          <video class="portfolio-preview" data-src="images/GIF/video/AsianWave.mp4" muted loop playsinline preload="none" aria-label="Aperçu vidéo du site Asian Wave Festival"></video>
-          <div class="portfolio-layer">
-            <h3>Asian Wave Festival</h3>
-            <p>Ce projet fictif a été réalisé avec WordPress dans le cadre d’un apprentissage de la plateforme. Il
-              explore la création de sites immersifs en intégrant divers outils et extensions pour concevoir un festival
-              musical asiatique interactif.</p>
-            <div class="portfolio-links">
-              <a href="https://asian-wave-festival.pro4.garage404.com/"><i class="bx bx-link-external"></i></a>
-            </div>
-          </div>
-        </div>
-
-        <div class="portfolio-box">
-          <video class="portfolio-preview" data-src="images/GIF/video/MeteoApp.mp4" muted loop playsinline preload="none" aria-label="Aperçu vidéo du site Météo App"></video>
-          <div class="portfolio-layer">
-            <h3>Météo App</h3>
-            <p>
-              Ce projet a été réalisé dans le cadre de mon apprentissage de React. L'objectif était de créer une
-              application web de météo en utilisant une API gratuite, WeatherApi. </p>
-            <div class="portfolio-links">
-              <a href="https://meteo-app-jet.vercel.app/"><i class="bx bx-link-external"></i></a>
-              <a href="https://github.com/Moonyelit/MeteoApp"><i class="bx bxl-github"></i></a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- CONTACT SECTION DESIGN -->
-    <section class="contact" id="contact">
-      <div class="orbit2 orbit-2"></div>
-      <div class="balance balance-1"></div>
-
-      <h2 class="heading">Contactez <span>Moi !</span></h2>
-
-      <form id="contactForm" action="https://formspree.io/f/xzzzlvpr" method="POST">
-        <!-- Redirection après soumission -->
-        <input type="hidden" name="_redirect" value="https://moonyelit.github.io/moonye-dev/index.html#home">
-        <input type="hidden" name="_next" value="https://moonyelit.github.io/moonye-dev/index.html#home">
-
-        <!-- Honeypot pour éviter les robots -->
-        <input type="text" name="_gotcha" style="display:none" autocomplete="off">
-
-        <div class="input-box">
-          <input name="name" type="text" placeholder="Votre nom" required pattern="[A-Za-zÀ-ÿ\s\-]{2,50}"
-            title="Seuls les caractères alphabétiques sont autorisés">
-          <input name="email" type="email" placeholder="Adresse mail" required>
-        </div>
-
-        <div class="input-box">
-          <input name="phone" type="tel" placeholder="Numéro de téléphone (facultatif)" pattern="^\+?\d{0,15}$"
-            title="Numéro de téléphone valide uniquement">
-          <input name="emailConfirm" type="email" placeholder="Confirmez votre email" required>
-        </div>
-
-        <textarea name="message" cols="30" rows="10" placeholder="Votre Message" required minlength="10"
-          maxlength="500"></textarea>
-
-        <div class="recaptcha-container">
-          <div class="g-recaptcha" data-sitekey="6Ldps8QqAAAAACU9Keo7BRY24Qjy_Pr67eMSSvD4"></div>
-        </div>
-
-        <input type="submit" value="Envoyer" class="btn">
+      <form class="formulaire" id="formulaire" action="https://formspree.io/f/xzzzlvpr" method="POST">
+        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
+        <label>Nom <input name="name" type="text" autocomplete="name" required minlength="2" maxlength="50"></label>
+        <label>E-mail <input name="email" type="email" autocomplete="email" required></label>
+        <label>Téléphone (facultatif) <input name="phone" type="tel" autocomplete="tel" pattern="[+0-9 .]{6,20}" title="Chiffres, espaces, points et + uniquement"></label>
+        <label class="formulaire__large">Message <textarea name="message" rows="5" required minlength="10" maxlength="500"></textarea></label>
+        <div class="formulaire__large" id="recaptcha"></div>
+        <button class="bouton bouton--plein" type="submit">Envoyer le message</button>
+        <p class="formulaire__large formulaire__etat" id="formulaire-etat" role="status"></p>
       </form>
-      <!-- <div id="alertSuccess" class="alert-success">Votre message a été envoyé avec succès !</div> -->
     </section>
   </main>
 
-  <!-- FOOTER -->
-  <footer class="footer">
-    <div class="footer-text">
-      <p>Copyright &copy; 2024 by Moonye | All Rights Reserved</p>
-    </div>
-    <div class="footer-iconTop">
-      <a href="#home" aria-label="Retour en haut"><i class="bx bx-up-arrow-alt"></i></a>
-    </div>
+  <footer class="pied">
+    <p>© 2026 Élodie Fougerouse</p>
+    <a href="#accueil">Remonter à l'accueil</a>
   </footer>
 </body>
 

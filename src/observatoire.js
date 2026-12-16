@@ -2,7 +2,7 @@
  * Scène 3D de l'observatoire : sphère armillaire, carte du ciel, constellation des projets.
  * Tout est construit en code et rendu comme une gravure : l'ombre est faite de hachures d'encre.
  * La caméra suit une courbe dont `vol.etape()` donne la position : chaque nombre entier est un point de passage
- * (0 = accueil, 4 = constellation, 7 à 11 = les cinq projets, 12 = ceinture d'astéroïdes, 13 = compétences, 14 = contact).
+ * (0 = accueil, 4 = constellation, 7 à DERNIER = les projets, puis ceinture d'astéroïdes, compétences et contact).
  */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -18,7 +18,6 @@ const PETIT = matchMedia('(max-width: 56rem)');
 // Rend la main au navigateur entre deux morceaux de la scène, pour que la page reste fluide pendant sa construction
 const souffler = () => new Promise((suite) => { setTimeout(suite); });
 const TAU = Math.PI * 2;
-const DERNIERE_ETAPE = 14;
 
 // `vue` : direction depuis laquelle la caméra regarde l'astre. Teintes relevées sur le site de chaque marque, un peu rabattues pour rester dans l'encre et le papier.
 const CEINTURE = new THREE.Vector3(2, -9, -100);
@@ -28,7 +27,12 @@ const ASTRES = {
   nishikidori: { position: new THREE.Vector3(4, 11, -60), rayon: 1.5, teinte: C.papier, anneau: '#b8402c', vue: [2.5, 1.4, 8] },
   moutet: { position: new THREE.Vector3(-13, 5, -54), rayon: 1.6, teinte: '#3d6288', vue: [3, 1, 8] },
   eurotyre: { position: new THREE.Vector3(-32, -5, -66), rayon: 1.8, teinte: '#f0c22e', vue: [3, 1.2, 9] },
+  plesio: { position: new THREE.Vector3(-21, -15, -82), rayon: 1.7, teinte: '#2a40c8', vue: [2, 1.4, 8.5] },
+  // Le soleil : au centre de la ceinture d'astéroïdes
+  axome: { position: CEINTURE, rayon: 3.1, teinte: '#f0705f', vue: [-1.2, 1.6, 9] },
 };
+const DERNIER = 6 + Object.keys(ASTRES).length;
+const DERNIERE_ETAPE = DERNIER + 3;
 
 /* ---------- Matière gravée ---------- */
 
@@ -293,6 +297,26 @@ function creerMagimix() {
   lunes.rotation.z = 0.2;
   astre.groupe.add(lunes);
   return { ...astre, disque, lunes };
+}
+
+// Soleil d'Axome : une couronne de rayons droits et ondulés, comme sur les cartes anciennes, toujours face à la caméra
+function creerSoleil() {
+  const astre = creerAstre(ASTRES.axome, 0.6);
+  const { rayon } = ASTRES.axome;
+  const rayons = Array.from({ length: 24 }, (_, i) => {
+    const ondule = i % 2;
+    const [base, pointe, demi] = ondule ? [1.14, 1.72, 0.085] : [1.14, 1.95, 0.1];
+    const bord = (sens) => Array.from({ length: 13 }, (__, k) => {
+      const t = k / 12;
+      const vague = ondule ? Math.sin(t * TAU * 1.25) * 0.05 * (0.4 + t) : 0;
+      return new THREE.Vector2((sens * demi * (1 - t) + vague) * rayon, (base + (pointe - base) * t) * rayon);
+    });
+    const geometrie = new THREE.ShapeGeometry(new THREE.Shape([...bord(-1), ...bord(1).reverse()]));
+    geometrie.rotateZ((i / 24) * TAU);
+    return avecBande(geometrie, () => 0.5);
+  });
+  const couronne = ajouter(astre.groupe, mergeGeometries(rayons), matiereGravee({ clair: C.or, hachures: 10 }));
+  return { ...astre, couronne };
 }
 
 // Ceinture d'astéroïdes : un seul caillou irrégulier, répété avec des tailles et des rotations différentes
@@ -565,8 +589,9 @@ export async function creerObservatoire(canvas, vol) {
   const armillaire = creerArmillaire();
   await souffler();
   const magimix = creerMagimix();
-  const lointains = ['purse', 'nishikidori', 'moutet', 'eurotyre'].map((nom, i) =>
-    creerAstre(ASTRES[nom], i * 1.7));
+  const soleil = creerSoleil();
+  const lointains = [...['purse', 'nishikidori', 'moutet', 'eurotyre', 'plesio'].map((nom, i) =>
+    creerAstre(ASTRES[nom], i * 1.7)), soleil];
   await souffler();
   const ceinture = creerCeinture(PETIT.matches ? 90 : 190);
   const constellation = creerConstellation();
@@ -616,7 +641,7 @@ export async function creerObservatoire(canvas, vol) {
     const depart = ETROIT.matches ? [0, -0.15] : [0.23, 0.02];
     const arrivee = ETROIT.matches ? [0, -0.27] : [-0.27, 0];
     const a = 1 - THREE.MathUtils.smoothstep(e, 0.14, 1.4);
-    const b = THREE.MathUtils.smoothstep(e, 5, 7) * (1 - THREE.MathUtils.smoothstep(e, 11.1, 12));
+    const b = THREE.MathUtils.smoothstep(e, 5, 7) * (1 - THREE.MathUtils.smoothstep(e, DERNIER + 0.1, DERNIER + 1));
     return [depart[0] * a + arrivee[0] * b, depart[1] * a + arrivee[1] * b];
   }
 
@@ -663,24 +688,35 @@ export async function creerObservatoire(canvas, vol) {
     // Les astres s'éteignent derrière les sections de texte (À propos, Compétences, Contact)
     const presence = e < 3.5
       ? 1 - THREE.MathUtils.smoothstep(e, 2.2, 3.4)
-      : THREE.MathUtils.smoothstep(e, 3.95, 4.3) * (1 - THREE.MathUtils.smoothstep(e, 11.4, 12));
+      : THREE.MathUtils.smoothstep(e, 3.95, 4.3) * (1 - THREE.MathUtils.smoothstep(e, DERNIER + 0.4, DERNIER + 1));
+    const roches = THREE.MathUtils.smoothstep(e, DERNIER + 0.4, DERNIER + 0.95) * vol.roches.presence;
     [magimix, ...lointains].forEach(({ groupe }) => {
       groupe.visible = presence > 0.001;
       groupe.scale.setScalar(Math.max(presence, 0.001));
     });
+    // Les deux derniers astres se lèvent à leur tour : visibles plus tôt, ils passeraient derrière les textes
+    const lever = (etape) => presence * THREE.MathUtils.smoothstep(e, etape - 0.95, etape - 0.25);
+    const plesio = lointains.at(-2).groupe;
+    plesio.visible = lever(DERNIER - 1) > 0.001;
+    plesio.scale.setScalar(Math.max(lever(DERNIER - 1), 0.001));
+    // Le soleil reste allumé au milieu de la ceinture d'astéroïdes
+    const eclat = Math.max(lever(DERNIER), roches);
+    soleil.groupe.visible = eclat > 0.001;
+    soleil.groupe.scale.setScalar(Math.max(eclat, 0.001));
+    soleil.couronne.quaternion.copy(camera.quaternion);
+    soleil.couronne.rotateZ(temps * 0.04);
     uPresence.value = presence;
     constellation.trait.opacity = presence * 0.8;
     lointains.forEach((a) => { a.boule.rotation.y += 0.0008; });
     // Le trait atteint chaque astre en même temps que la caméra
-    constellation.tracer(e < 7 ? THREE.MathUtils.smoothstep(e, 0.9, 7) * 3 / 7 : (e - 4) / 7);
-    const roches = THREE.MathUtils.smoothstep(e, 11.1, 11.7) * vol.roches.presence;
+    constellation.tracer(e < 7 ? THREE.MathUtils.smoothstep(e, 0.9, 7) * 3 / (DERNIER - 4) : (e - 4) / (DERNIER - 4));
     ceinture.groupe.visible = roches > 0.001;
     ceinture.groupe.scale.setScalar(0.4 + 0.6 * roches);
     ceinture.roches.rotation.y = temps * 0.025;
     voute.position.copy(camera.position).multiplyScalar(0.75);
     etoiles.material.uniforms.uTemps.value = temps;
     voute.rotation.y = temps * 0.004;
-    const pluie = THREE.MathUtils.smoothstep(e, 13.3, 13.9);
+    const pluie = THREE.MathUtils.smoothstep(e, DERNIERE_ETAPE - 0.7, DERNIERE_ETAPE - 0.1);
     cometes.visible = pluie > 0.001;
     cometes.material.uniforms.uForce.value = pluie;
     cometes.material.uniforms.uTemps.value = temps;

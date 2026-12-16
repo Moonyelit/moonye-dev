@@ -76,6 +76,12 @@
       <pattern id="hachures" width="3.2" height="3.2" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)"><path d="M0 1.6H3.2" stroke="#292420" stroke-width="1.5"/></pattern>
     </defs>
     <symbol id="etoile" viewBox="0 0 24 24"><path d="M12 0l1.9 10.1L24 12l-10.1 1.9L12 24l-1.9-10.1L0 12l10.1-1.9z"/></symbol>
+    <symbol id="soleil" viewBox="0 0 64 64">
+      <g fill="var(--trait)"><path transform="rotate(0 32 32)" d="M28.5 13L32 1l3.5 12z"/><path transform="rotate(30 32 32)" d="M28.5 13L32 1l3.5 12z"/><path transform="rotate(60 32 32)" d="M28.5 13L32 1l3.5 12z"/><path transform="rotate(90 32 32)" d="M28.5 13L32 1l3.5 12z"/><path transform="rotate(120 32 32)" d="M28.5 13L32 1l3.5 12z"/><path transform="rotate(150 32 32)" d="M28.5 13L32 1l3.5 12z"/><path transform="rotate(180 32 32)" d="M28.5 13L32 1l3.5 12z"/><path transform="rotate(210 32 32)" d="M28.5 13L32 1l3.5 12z"/><path transform="rotate(240 32 32)" d="M28.5 13L32 1l3.5 12z"/><path transform="rotate(270 32 32)" d="M28.5 13L32 1l3.5 12z"/><path transform="rotate(300 32 32)" d="M28.5 13L32 1l3.5 12z"/><path transform="rotate(330 32 32)" d="M28.5 13L32 1l3.5 12z"/></g>
+      <circle cx="32" cy="32" r="17" fill="var(--teinte)"/>
+      <path d="M40.5 17.3A17 17 0 1 1 17.3 40.5A21 21 0 0 0 40.5 17.3Z" fill="url(#hachures)"/>
+      <circle cx="32" cy="32" r="17" fill="none" stroke="var(--trait)" stroke-width="1.4"/>
+    </symbol>
     <symbol id="astre" viewBox="0 0 64 64">
       <circle cx="32" cy="32" r="24" fill="var(--teinte)"/>
       <path d="M44 11.2A24 24 0 1 1 11.2 44A30 30 0 0 0 44 11.2Z" fill="url(#hachures)"/>
@@ -225,7 +231,7 @@
           </figure>
           <h3>Tissage Moutet</h3>
           <p class="fiche__technos">Shopify, Liquid, JavaScript</p>
-          <p>Refonte de la boutique d'une maison de linge basque.</p>
+          <p>Refonte de la boutique d'une maison de linge basque, labellisée Entreprise du Patrimoine Vivant.</p>
           <div class="boutons">
             <button type="button" class="bouton bouton--teinte" data-etude="moutet" aria-haspopup="dialog" aria-label="Lire l'étude de cas, Tissage Moutet">Lire l'étude de cas</button>
             <a class="bouton" href="https://www.tissage-moutet.com/" target="_blank" rel="noopener">Visiter tissage-moutet.com</a>
@@ -243,6 +249,34 @@
           <div class="boutons">
             <button type="button" class="bouton bouton--teinte" data-etude="eurotyre" aria-haspopup="dialog" aria-label="Lire l'étude de cas, Eurotyre">Lire l'étude de cas</button>
             <a class="bouton" href="https://www.eurotyre.fr/" target="_blank" rel="noopener">Visiter eurotyre.fr</a>
+          </div>
+        </div>
+      </article>
+      <article class="fiche" data-projet="plesio">
+        <div class="fiche__contenu">
+          <figure class="fiche__vue">
+            <img src="/src/images/plesio-desktop.webp" width="1200" height="750" loading="lazy" alt="">
+          </figure>
+          <h3>Plesio</h3>
+          <p class="fiche__technos">WordPress, Elementor, CSS</p>
+          <p>Le site du groupe Casino, qui change de nom et d'identité.</p>
+          <div class="boutons">
+            <button type="button" class="bouton bouton--teinte" data-etude="plesio" aria-haspopup="dialog" aria-label="Lire l'étude de cas, Plesio">Lire l'étude de cas</button>
+            <a class="bouton" href="https://www.plesio.fr/" target="_blank" rel="noopener">Visiter plesio.fr</a>
+          </div>
+        </div>
+      </article>
+      <article class="fiche" data-projet="axome">
+        <div class="fiche__contenu">
+          <figure class="fiche__vue">
+            <img src="/src/images/axome-desktop.webp" width="1200" height="750" loading="lazy" alt="">
+          </figure>
+          <h3>Axome</h3>
+          <p class="fiche__technos">Webflow, GSAP, SEO, GEO</p>
+          <p>Le site de l'agence où je travaille.</p>
+          <div class="boutons">
+            <button type="button" class="bouton bouton--teinte" data-etude="axome" aria-haspopup="dialog" aria-label="Lire l'étude de cas, Axome">Lire l'étude de cas</button>
+            <a class="bouton" href="https://www.axome.com/" target="_blank" rel="noopener">Visiter axome.com</a>
           </div>
         </div>
       </article>
@@ -312,42 +346,50 @@
         <div class="famille">
           <h3 class="famille__nom" style="--x:4%;--y:3%;--mx:0%;--my:0%">Plateformes</h3>
           <ul>
-            <li style="--x:12%;--y:16%;--mx:15%;--my:7%"><button type="button" class="etoile" aria-pressed="false" data-projets="magimix nishikidori moutet"><svg aria-hidden="true"><use href="#etoile"/></svg>Shopify</button></li>
-            <li style="--x:27%;--y:27%;--mx:51%;--my:11%"><button type="button" class="etoile" aria-pressed="false" data-projets="eurotyre"><svg aria-hidden="true"><use href="#etoile"/></svg>WordPress</button></li>
-            <li style="--x:8%;--y:38%;--mx:85%;--my:6%"><button type="button" class="etoile" aria-pressed="false" data-projets="purse"><svg aria-hidden="true"><use href="#etoile"/></svg>Webflow</button></li>
+            <li style="--x:12%;--y:16%;--mx:15%;--my:6%"><button type="button" class="etoile" aria-pressed="false" data-projets="magimix nishikidori moutet"><svg aria-hidden="true"><use href="#etoile"/></svg>Shopify</button></li>
+            <li style="--x:27%;--y:27%;--mx:51%;--my:10%"><button type="button" class="etoile" aria-pressed="false" data-projets="eurotyre plesio"><svg aria-hidden="true"><use href="#etoile"/></svg>WordPress</button></li>
+            <li style="--x:8%;--y:38%;--mx:85%;--my:5%"><button type="button" class="etoile" aria-pressed="false" data-projets="purse axome"><svg aria-hidden="true"><use href="#etoile"/></svg>Webflow</button></li>
           </ul>
         </div>
         <div class="famille">
-          <h3 class="famille__nom" style="--x:4%;--y:54%;--mx:0%;--my:21%">Langages</h3>
+          <h3 class="famille__nom" style="--x:4%;--y:54%;--mx:0%;--my:17%">Langages</h3>
           <ul>
-            <li style="--x:12%;--y:64%;--mx:18%;--my:27%"><button type="button" class="etoile" aria-pressed="false" data-projets="magimix purse nishikidori moutet eurotyre site"><svg aria-hidden="true"><use href="#etoile"/></svg>HTML et CSS</button></li>
-            <li style="--x:28%;--y:58%;--mx:52%;--my:32%"><button type="button" class="etoile" aria-pressed="false" data-projets="magimix purse nishikidori moutet eurotyre site"><svg aria-hidden="true"><use href="#etoile"/></svg>JavaScript</button></li>
-            <li style="--x:24%;--y:82%;--mx:84%;--my:26%"><button type="button" class="etoile" aria-pressed="false" data-projets="magimix nishikidori moutet"><svg aria-hidden="true"><use href="#etoile"/></svg>Liquid</button></li>
-            <li style="--x:8%;--y:90%;--mx:81%;--my:39%"><button type="button" class="etoile" aria-pressed="false" data-projets="eurotyre"><svg aria-hidden="true"><use href="#etoile"/></svg>PHP et SQL</button></li>
+            <li style="--x:12%;--y:64%;--mx:18%;--my:22%"><button type="button" class="etoile" aria-pressed="false" data-projets="magimix purse nishikidori moutet eurotyre plesio axome site"><svg aria-hidden="true"><use href="#etoile"/></svg>HTML et CSS</button></li>
+            <li style="--x:28%;--y:58%;--mx:52%;--my:27%"><button type="button" class="etoile" aria-pressed="false" data-projets="magimix purse nishikidori moutet eurotyre axome site"><svg aria-hidden="true"><use href="#etoile"/></svg>JavaScript</button></li>
+            <li style="--x:24%;--y:82%;--mx:84%;--my:21%"><button type="button" class="etoile" aria-pressed="false" data-projets="magimix nishikidori moutet"><svg aria-hidden="true"><use href="#etoile"/></svg>Liquid</button></li>
+            <li style="--x:8%;--y:90%;--mx:81%;--my:33%"><button type="button" class="etoile" aria-pressed="false" data-projets="eurotyre"><svg aria-hidden="true"><use href="#etoile"/></svg>PHP et SQL</button></li>
           </ul>
         </div>
         <div class="famille">
-          <h3 class="famille__nom" style="--x:72%;--y:3%;--mx:0%;--my:76%">Animation</h3>
+          <h3 class="famille__nom" style="--x:72%;--y:1%;--mx:0%;--my:74%">Animation</h3>
           <ul>
-            <li style="--x:76%;--y:16%;--mx:14%;--my:83%"><button type="button" class="etoile" aria-pressed="false" data-projets="purse site"><svg aria-hidden="true"><use href="#etoile"/></svg>GSAP</button></li>
-            <li style="--x:92%;--y:30%;--mx:32%;--my:94%"><button type="button" class="etoile" aria-pressed="false" data-projets="site"><svg aria-hidden="true"><use href="#etoile"/></svg>Three.js</button></li>
+            <li style="--x:76%;--y:11%;--mx:14%;--my:80%"><button type="button" class="etoile" aria-pressed="false" data-projets="purse axome site"><svg aria-hidden="true"><use href="#etoile"/></svg>GSAP</button></li>
+            <li style="--x:92%;--y:20%;--mx:34%;--my:85%"><button type="button" class="etoile" aria-pressed="false" data-projets="site"><svg aria-hidden="true"><use href="#etoile"/></svg>Three.js</button></li>
           </ul>
         </div>
         <div class="famille">
-          <h3 class="famille__nom" style="--x:72%;--y:48%;--mx:56%;--my:76%">Design</h3>
+          <h3 class="famille__nom" style="--x:72%;--y:54%;--mx:52%;--my:74%">Design</h3>
           <ul>
-            <li style="--x:74%;--y:60%;--mx:62%;--my:83%"><button type="button" class="etoile" aria-pressed="false" data-projets="magimix purse nishikidori moutet"><svg aria-hidden="true"><use href="#etoile"/></svg>Figma</button></li>
-            <li style="--x:93%;--y:66%;--mx:87%;--my:88%"><button type="button" class="etoile" aria-pressed="false" data-projets=""><svg aria-hidden="true"><use href="#etoile"/></svg>Illustrator</button></li>
-            <li style="--x:80%;--y:87%;--mx:62%;--my:97%"><button type="button" class="etoile" aria-pressed="false" data-projets=""><svg aria-hidden="true"><use href="#etoile"/></svg>Photoshop</button></li>
+            <li style="--x:75%;--y:64%;--mx:62%;--my:80%"><button type="button" class="etoile" aria-pressed="false" data-projets="magimix purse nishikidori moutet"><svg aria-hidden="true"><use href="#etoile"/></svg>Figma</button></li>
+            <li style="--x:93%;--y:70%;--mx:85%;--my:86%"><button type="button" class="etoile" aria-pressed="false" data-projets=""><svg aria-hidden="true"><use href="#etoile"/></svg>Illustrator</button></li>
+            <li style="--x:80%;--y:89%;--mx:60%;--my:95%"><button type="button" class="etoile" aria-pressed="false" data-projets=""><svg aria-hidden="true"><use href="#etoile"/></svg>Photoshop</button></li>
+          </ul>
+        </div>
+        <div class="famille">
+          <h3 class="famille__nom" style="--x:72%;--y:30%;--mx:0%;--my:90%">Référencement</h3>
+          <ul>
+            <li style="--x:80%;--y:40%;--mx:20%;--my:95%"><button type="button" class="etoile" aria-pressed="false" data-projets="axome"><svg aria-hidden="true"><use href="#etoile"/></svg>SEO et GEO</button></li>
           </ul>
         </div>
         <ul class="orbite" aria-label="Projets">
-          <li style="--x:43%;--y:17%;--mx:14%;--my:50%;--taille:5.5rem" data-projet="magimix"><button type="button" class="astre" data-cle="magimix" data-etude="magimix" aria-haspopup="dialog" aria-label="Magimix, lire l'étude de cas"><svg aria-hidden="true"><use href="#astre"/></svg>Magimix</button></li>
-          <li style="--x:58%;--y:26%;--mx:50%;--my:47%;--taille:4.25rem" data-projet="purse"><button type="button" class="astre" data-cle="purse" data-etude="purse" aria-haspopup="dialog" aria-label="Purse, lire l'étude de cas"><svg aria-hidden="true"><use href="#astre"/></svg>Purse</button></li>
-          <li style="--x:47%;--y:48%;--mx:85%;--my:53%;--taille:4rem" data-projet="nishikidori"><button type="button" class="astre" data-cle="nishikidori" data-etude="nishikidori" aria-haspopup="dialog" aria-label="Nishikidôri, lire l'étude de cas"><svg aria-hidden="true"><use href="#astre"/></svg>Nishikidôri</button></li>
-          <li style="--x:61%;--y:59%;--mx:16%;--my:66%;--taille:4.25rem" data-projet="moutet"><button type="button" class="astre" data-cle="moutet" data-etude="moutet" aria-haspopup="dialog" aria-label="Tissage Moutet, lire l'étude de cas"><svg aria-hidden="true"><use href="#astre"/></svg>Tissage Moutet</button></li>
-          <li style="--x:43%;--y:78%;--mx:51%;--my:63%;--taille:4.5rem" data-projet="eurotyre"><button type="button" class="astre" data-cle="eurotyre" data-etude="eurotyre" aria-haspopup="dialog" aria-label="Eurotyre, lire l'étude de cas"><svg aria-hidden="true"><use href="#astre"/></svg>Eurotyre</button></li>
-          <li style="--x:59%;--y:87%;--mx:85%;--my:69%;--taille:3.5rem" data-projet="site"><a class="astre" data-cle="site" href="https://github.com/Moonyelit/moonye-dev" target="_blank" rel="noopener" aria-label="Ce portfolio, code sur GitHub"><svg aria-hidden="true"><use href="#astre"/></svg>Ce portfolio</a></li>
+          <li style="--x:41%;--y:15%;--mx:14%;--my:43%;--taille:5.5rem" data-projet="magimix"><button type="button" class="astre" data-cle="magimix" data-etude="magimix" aria-haspopup="dialog" aria-label="Magimix, lire l'étude de cas"><svg aria-hidden="true"><use href="#astre"/></svg>Magimix</button></li>
+          <li style="--x:56%;--y:11%;--mx:50%;--my:41%;--taille:4.25rem" data-projet="purse"><button type="button" class="astre" data-cle="purse" data-etude="purse" aria-haspopup="dialog" aria-label="Purse, lire l'étude de cas"><svg aria-hidden="true"><use href="#astre"/></svg>Purse</button></li>
+          <li style="--x:46%;--y:38%;--mx:85%;--my:46%;--taille:4rem" data-projet="nishikidori"><button type="button" class="astre" data-cle="nishikidori" data-etude="nishikidori" aria-haspopup="dialog" aria-label="Nishikidôri, lire l'étude de cas"><svg aria-hidden="true"><use href="#astre"/></svg>Nishikidôri</button></li>
+          <li style="--x:63%;--y:33%;--mx:16%;--my:57%;--taille:4.25rem" data-projet="moutet"><button type="button" class="astre" data-cle="moutet" data-etude="moutet" aria-haspopup="dialog" aria-label="Tissage Moutet, lire l'étude de cas"><svg aria-hidden="true"><use href="#astre"/></svg>Tissage Moutet</button></li>
+          <li style="--x:40%;--y:71%;--mx:84%;--my:59%;--taille:4.5rem" data-projet="eurotyre"><button type="button" class="astre" data-cle="eurotyre" data-etude="eurotyre" aria-haspopup="dialog" aria-label="Eurotyre, lire l'étude de cas"><svg aria-hidden="true"><use href="#astre"/></svg>Eurotyre</button></li>
+          <li style="--x:47%;--y:90%;--mx:30%;--my:67.5%;--taille:4rem" data-projet="plesio"><button type="button" class="astre" data-cle="plesio" data-etude="plesio" aria-haspopup="dialog" aria-label="Plesio, lire l'étude de cas"><svg aria-hidden="true"><use href="#astre"/></svg>Plesio</button></li>
+          <li style="--x:53%;--y:60%;--mx:50%;--my:55%;--taille:6.5rem" data-projet="axome"><button type="button" class="astre" data-cle="axome" data-etude="axome" aria-haspopup="dialog" aria-label="Axome, lire l'étude de cas"><svg aria-hidden="true"><use href="#soleil"/></svg>Axome</button></li>
+          <li style="--x:62%;--y:87%;--mx:72%;--my:67.5%;--taille:3.5rem" data-projet="site"><a class="astre" data-cle="site" href="https://github.com/Moonyelit/moonye-dev" target="_blank" rel="noopener" aria-label="Ce portfolio, code sur GitHub"><svg aria-hidden="true"><use href="#astre"/></svg>Ce portfolio</a></li>
         </ul>
       </div>
       <p class="constellation__legende" aria-live="polite"></p>
@@ -481,7 +523,7 @@
       <div class="etude__textes">
           <div>
             <h3>Contexte</h3>
-            <p>Refonte de la boutique en ligne d'une maison de linge basque qui tisse depuis 1874, sur Shopify. En ligne depuis octobre 2026.</p>
+            <p>Refonte de la boutique en ligne d'une maison de linge basque qui tisse depuis 1874, labellisée Entreprise du Patrimoine Vivant. En ligne depuis octobre 2026.</p>
           </div>
           <div>
             <h3>Ce que j'ai fait</h3>
@@ -525,6 +567,68 @@
       </div>
       <footer>
         <a class="bouton bouton--teinte" href="https://www.eurotyre.fr/" target="_blank" rel="noopener">Visiter eurotyre.fr</a>
+        <p>Réalisé en équipe chez AXOME</p>
+      </footer>
+    </div>
+  </dialog>
+  <dialog class="etude" id="etude-plesio" data-projet="plesio" aria-labelledby="etude-plesio-titre" data-lenis-prevent>
+    <button type="button" class="etude__fermer lien-mono">Fermer</button>
+    <div class="etude__page">
+      <header>
+        <h2 id="etude-plesio-titre">Plesio</h2>
+        <p class="fiche__technos">WordPress, Elementor, CSS</p>
+      </header>
+      <div class="etude__vues">
+        <img src="/src/images/plesio-desktop.webp" width="1200" height="750" loading="lazy" alt="Page d'accueil de plesio.fr, un homme et une femme mangent un sandwich dans la rue en automne">
+        <img src="/src/images/plesio-mobile.webp" width="480" height="1039" loading="lazy" alt="Accueil mobile de plesio.fr, vidéo dans la rue au-dessus du texte « Bien servir »">
+      </div>
+      <div class="etude__textes">
+          <div>
+            <h3>Contexte</h3>
+            <p>Le groupe Casino change de nom et devient Plesio. Son site WordPress passe à la nouvelle identité, en gardant ses contenus. En ligne depuis octobre 2026.</p>
+          </div>
+          <div>
+            <h3>Ce que j'ai fait</h3>
+            <ul>
+              <li>Harmonisation des titres sur une trentaine de pages</li>
+              <li>Chiffres clés lisibles à toutes les tailles d'écran</li>
+              <li>Frise des marques du groupe</li>
+            </ul>
+          </div>
+      </div>
+      <footer>
+        <a class="bouton bouton--teinte" href="https://www.plesio.fr/" target="_blank" rel="noopener">Visiter plesio.fr</a>
+        <p>Réalisé en équipe chez AXOME</p>
+      </footer>
+    </div>
+  </dialog>
+  <dialog class="etude" id="etude-axome" data-projet="axome" aria-labelledby="etude-axome-titre" data-lenis-prevent>
+    <button type="button" class="etude__fermer lien-mono">Fermer</button>
+    <div class="etude__page">
+      <header>
+        <h2 id="etude-axome-titre">Axome</h2>
+        <p class="fiche__technos">Webflow, GSAP, SEO, GEO</p>
+      </header>
+      <div class="etude__vues">
+        <img src="/src/images/axome-desktop.webp" width="1200" height="750" loading="lazy" alt="Page d'accueil d'axome.com, « Agence web e-commerce marketing » sur un fond bleu nuit">
+        <img src="/src/images/axome-mobile.webp" width="480" height="1039" loading="lazy" alt="Accueil mobile d'axome.com, titre et boutons clairs sur fond bleu nuit">
+      </div>
+      <div class="etude__textes">
+          <div>
+            <h3>Contexte</h3>
+            <p>Le site de l'agence, sur Webflow, en français et en anglais. En ligne depuis février 2026.</p>
+          </div>
+          <div>
+            <h3>Ce que j'ai fait</h3>
+            <ul>
+              <li>SEO et GEO : données structurées, pages auteurs, redirections, questions fréquentes</li>
+              <li>Performance et accessibilité : images, polices, libellés</li>
+              <li>Animations et évolutions des pages</li>
+            </ul>
+          </div>
+      </div>
+      <footer>
+        <a class="bouton bouton--teinte" href="https://www.axome.com/" target="_blank" rel="noopener">Visiter axome.com</a>
         <p>Réalisé en équipe chez AXOME</p>
       </footer>
     </div>

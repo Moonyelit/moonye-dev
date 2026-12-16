@@ -150,17 +150,20 @@ function revelerNom() {
   gsap.from('.accueil__intro, .accueil .boutons', { autoAlpha: 0, y: 20, duration: 0.9, delay: 0.7, stagger: 0.12 });
 }
 
-const ORDRE = ['traversee', 'approche', 'magimix', 'purse', 'nishikidori', 'moutet', 'eurotyre', 'ceinture', 'competences', 'contact'];
-const lueurs = gsap.utils.interpolate(['#a51a23', '#58c4ab', '#a8371f', '#3d6288', '#f0c22e']);
+const ORDRE = ['traversee', 'approche', 'magimix', 'purse', 'nishikidori', 'moutet', 'eurotyre', 'plesio', 'axome', 'ceinture', 'competences', 'contact'];
+const lueurs = gsap.utils.interpolate(['#a51a23', '#58c4ab', '#a8371f', '#3d6288', '#f0c22e', '#2a40c8', '#f0705f']);
+// Étapes du vol devant le premier et le dernier projet
+const PREMIER = 7;
+const DERNIER = PREMIER + document.querySelectorAll('.fiche').length - 1;
 let derniereEtape;
 
-// Le fond prend la couleur du projet à l'écran (étapes 7 à 11 du vol).
+// Le fond prend la couleur du projet à l'écran.
 function teinterFond(e) {
   if (e === derniereEtape) return;
   derniereEtape = e;
   const entree = gsap.utils.clamp(0, 1, (e - 6.2) / 0.7);
-  const sortie = gsap.utils.clamp(0, 1, (e - 11.1) / 0.6);
-  racine.style.setProperty('--lueur', lueurs(gsap.utils.clamp(0, 1, (e - 7) / 4)));
+  const sortie = gsap.utils.clamp(0, 1, (e - DERNIER - 0.1) / 0.6);
+  racine.style.setProperty('--lueur', lueurs(gsap.utils.clamp(0, 1, (e - PREMIER) / (DERNIER - PREMIER))));
   racine.style.setProperty('--voile', `${(entree - sortie) * 14}%`);
 }
 

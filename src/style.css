@@ -509,6 +509,15 @@ h3 {
   --sur-teinte: var(--encre);
 }
 
+[data-projet="plesio"] {
+  --teinte: #2a40c8;
+}
+
+[data-projet="axome"] {
+  --teinte: #f0705f;
+  --sur-teinte: var(--encre);
+}
+
 /* L'astre occupe la gauche de l'écran, la fiche défile à droite */
 .fiche {
   display: grid;
@@ -1080,7 +1089,7 @@ h3 {
   }
 
   .constellation {
-    height: 46rem;
+    height: 58rem;
   }
 
   .constellation li,

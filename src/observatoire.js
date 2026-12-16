@@ -2,7 +2,7 @@
  * Scène 3D de l'observatoire : sphère armillaire, carte du ciel, constellation des projets.
  * Tout est construit en code et rendu comme une gravure : l'ombre est faite de hachures d'encre.
  * La caméra suit une courbe dont `vol.etape()` donne la position : chaque nombre entier est un point de passage
- * (0 = accueil, 4 = constellation, 7 = Magimix, 8 = compétences, 9 = contact).
+ * (0 = accueil, 4 = constellation, 7 à 11 = les cinq projets, 12 = ceinture d'astéroïdes, 13 = compétences, 14 = contact).
  */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -15,15 +15,16 @@ THREE.ColorManagement.enabled = false;
 const C = { encre: '#292420', terre: '#574b43', papier: '#fbf1e1', sable: '#f0d09a', or: '#e09b2b' };
 const ETROIT = matchMedia('(max-width: 56rem)');
 const TAU = Math.PI * 2;
-const DERNIERE_ETAPE = 9;
+const DERNIERE_ETAPE = 14;
 
-// Teintes relevées sur le site de chaque marque, un peu rabattues pour rester dans l'encre et le papier.
+// `vue` : direction depuis laquelle la caméra regarde l'astre. Teintes relevées sur le site de chaque marque, un peu rabattues pour rester dans l'encre et le papier.
+const CEINTURE = new THREE.Vector3(2, -9, -100);
 const ASTRES = {
-  magimix: { position: new THREE.Vector3(9, 2.5, -30), rayon: 2.9, teinte: '#b3222a' },
-  purse: { position: new THREE.Vector3(21, 7, -47), rayon: 1.7, teinte: '#58c4ab' },
-  nishikidori: { position: new THREE.Vector3(4, 11, -60), rayon: 1.5, teinte: C.papier, anneau: '#b8402c' },
-  moutet: { position: new THREE.Vector3(-13, 5, -54), rayon: 1.6, teinte: '#3d6288' },
-  eurotyre: { position: new THREE.Vector3(-20, -5, -68), rayon: 1.8, teinte: '#f0c22e' },
+  magimix: { position: new THREE.Vector3(9, 2.5, -30), rayon: 2.9, teinte: '#b3222a', vue: [-1.5, 1.6, 14.5] },
+  purse: { position: new THREE.Vector3(21, 7, -47), rayon: 1.7, teinte: '#58c4ab', vue: [-1.5, 1.2, 9] },
+  nishikidori: { position: new THREE.Vector3(4, 11, -60), rayon: 1.5, teinte: C.papier, anneau: '#b8402c', vue: [2.5, 1.4, 8] },
+  moutet: { position: new THREE.Vector3(-13, 5, -54), rayon: 1.6, teinte: '#3d6288', vue: [3, 1, 8] },
+  eurotyre: { position: new THREE.Vector3(-32, -5, -66), rayon: 1.8, teinte: '#f0c22e', vue: [3, 1.2, 9] },
 };
 
 /* ---------- Matière gravée ---------- */
@@ -55,8 +56,14 @@ function matiereGravee({ clair, encre = C.encre, hachures = 26, graduations = 0,
       void main() {
         vObjet = position;
         vBande = aBande;
-        vNormale = normalMatrix * normal;
-        vec4 vue = modelViewMatrix * vec4(position, 1.0);
+        vec3 direction = normal;
+        vec4 point = vec4(position, 1.0);
+        #ifdef USE_INSTANCING
+          direction = mat3(instanceMatrix) * direction;
+          point = instanceMatrix * point;
+        #endif
+        vNormale = normalMatrix * direction;
+        vec4 vue = modelViewMatrix * point;
         vVue = vue.xyz;
         gl_Position = projectionMatrix * vue;
       }`,
@@ -285,6 +292,38 @@ function creerMagimix() {
   return { ...astre, disque, lunes };
 }
 
+// Ceinture d'astéroïdes : un seul caillou irrégulier, répété avec des tailles et des rotations différentes
+function creerCeinture(nombre) {
+  const caillou = new THREE.IcosahedronGeometry(1, 4);
+  const { position } = caillou.attributes;
+  const p = new THREE.Vector3();
+  for (let i = 0; i < position.count; i++) {
+    p.fromBufferAttribute(position, i);
+    const bosse = 1 + 0.16 * Math.sin(p.x * 3.1 + 1) * Math.cos(p.y * 2.7) + 0.1 * Math.sin(p.z * 5.3 + p.x * 4.1) - 0.12 * Math.max(0, p.y * p.x * 3);
+    position.setXYZ(i, p.x * bosse * 1.25, p.y * bosse * 0.85, p.z * bosse);
+  }
+  caillou.computeVertexNormals();
+  avecBande(caillou, () => 0.5);
+  const roches = new THREE.InstancedMesh(caillou, matiereGravee({ clair: C.sable, hachures: 9, relief: 2.6 }), nombre);
+  const gabarit = new THREE.Object3D();
+  const hasard = (a, b) => a + Math.random() * (b - a);
+  for (let i = 0; i < nombre; i++) {
+    const angle = hasard(0, TAU);
+    const distance = 15 + hasard(-1, 1) * hasard(0, 4);
+    gabarit.position.set(Math.cos(angle) * distance, hasard(-0.9, 0.9), Math.sin(angle) * distance);
+    gabarit.rotation.set(hasard(0, TAU), hasard(0, TAU), hasard(0, TAU));
+    gabarit.scale.setScalar(Math.random() < 0.15 ? hasard(0.7, 1.3) : hasard(0.12, 0.5));
+    gabarit.updateMatrix();
+    roches.setMatrixAt(i, gabarit.matrix);
+  }
+  roches.frustumCulled = false;
+  const groupe = new THREE.Group();
+  groupe.position.copy(CEINTURE);
+  groupe.rotation.set(0.1, 0, -0.16);
+  groupe.add(roches);
+  return { groupe, roches };
+}
+
 // Lune du cadran : rendue à part, en pixels, pour se caler exactement au centre de l'élément HTML.
 function creerLuneDuCadran() {
   const scene = new THREE.Scene();
@@ -302,8 +341,7 @@ function creerLuneDuCadran() {
       camera.updateProjectionMatrix();
       maille.position.set(cadre.left + cadre.width / 2 - largeur / 2, hauteur / 2 - cadre.top - cadre.height / 2, 0);
       maille.scale.setScalar(cadre.width / 2);
-      // À la nouvelle lune, un filet de lumière reste visible
-      const angle = THREE.MathUtils.lerp(0.32, Math.PI, phase / 4);
+      const angle = phase * Math.PI / 4;
       maille.material.uniforms.uSoleil.value.set(Math.sin(angle), 0.12, -Math.cos(angle)).normalize();
       rendu.autoClear = false;
       rendu.clearDepth();
@@ -352,7 +390,7 @@ function creerEtoiles(nombre, reperes) {
   const tailles = [];
   const hasard = (a, b) => a + Math.random() * (b - a);
   for (let i = 0; i < nombre; i++) {
-    positions.push(hasard(-45, 45), hasard(-24, 28), hasard(-85, 4));
+    positions.push(hasard(-45, 45), hasard(-30, 30), hasard(-150, 4));
     tailles.push(Math.random() < 0.06 ? hasard(0.5, 0.9) : hasard(0.1, 0.3));
   }
   reperes.forEach((r) => {
@@ -410,7 +448,8 @@ function creerVoute(texture) {
         varying vec2 vUv;
         void main() {
           float clarte = texture2D(uCarte, vec2(-vUv.x * 2.0, vUv.y)).r;
-          float bords = smoothstep(0.0, .25, vUv.y) * smoothstep(1.0, .75, vUv.y);
+          float raccord = fract(vUv.x * 2.0);
+          float bords = smoothstep(0.0, .25, vUv.y) * smoothstep(1.0, .75, vUv.y) * smoothstep(0.0, .06, raccord) * smoothstep(1.0, .94, raccord);
           gl_FragColor = vec4(uTrait, smoothstep(.22, .8, clarte) * uForce * mix(.5, 1.0, uPresence) * bords);
         }`,
     }),
@@ -423,16 +462,22 @@ function creerVoute(texture) {
 
 function creerTrajet() {
   const v = (x, y, z) => new THREE.Vector3(x, y, z);
-  const m = ASTRES.magimix.position;
+  // Sur mobile, l'astre est vu de plus loin pour tenir au-dessus de la fiche.
+  const recul = ETROIT.matches ? 9.5 : 5;
+  const astres = Object.values(ASTRES);
+  const vues = astres.map(({ position: centre, rayon, vue }) => v(...vue).setLength(rayon * recul).add(centre));
   const position = new THREE.CatmullRomCurve3([
     v(0, 0.9, 9.2), v(0.2, 0.55, 5), v(0.75, 0.35, 1.2), v(0.6, 0.3, -2.4),
-    v(-2.2, 0.8, -8), v(-3, 2.6, -14), v(2, 4.4, -19.5), v(m.x - 1.5, m.y + 1.6, m.z + 14.5),
-    v(4, 10, -14), v(0, 4, -12),
+    v(-2.2, 0.8, -8),
+    ...(ETROIT.matches ? [v(-2, 2.4, -8.5), v(1.5, 3.8, -6)] : [v(-3, 2.6, -14), v(2, 4.4, -19.5)]),
+    ...vues,
+    v(-5, -6, -73), v(0, -6, -78), v(2, -8, -80),
   ], false, 'centripetal');
   const regard = new THREE.CatmullRomCurve3([
     v(0, 0, 0), v(0, 0.1, -1), v(0, 0.2, -4), v(0, 0.8, -12),
-    v(1, 1.6, -20), v(5, 2.4, -28), m.clone(), m.clone(),
-    v(2, 18, -75), v(-4, -14, -75),
+    v(1, 1.6, -20), v(5, 2.4, -28), astres[0].position,
+    ...astres.map((a) => a.position),
+    CEINTURE.clone().add(v(0, -9, 0)), v(8, 14, -140), v(-6, -24, -140),
   ], false, 'centripetal');
   return { position, regard };
 }
@@ -454,13 +499,15 @@ export async function creerObservatoire(canvas, vol) {
   const magimix = creerMagimix();
   const lointains = ['purse', 'nishikidori', 'moutet', 'eurotyre'].map((nom, i) =>
     creerAstre(ASTRES[nom], i * 1.7));
+  const ceinture = creerCeinture(ETROIT.matches ? 90 : 190);
   const constellation = creerConstellation();
   const lune = creerLuneDuCadran();
-  const etoiles = creerEtoiles(ETROIT.matches ? 500 : 1100, constellation.etoiles);
+  const etoiles = creerEtoiles(ETROIT.matches ? 800 : 1800, constellation.etoiles);
   const voute = creerVoute(texture);
-  scene.add(armillaire.groupe, magimix.groupe, ...lointains.map((a) => a.groupe), constellation.groupe, etoiles, voute);
+  scene.add(armillaire.groupe, magimix.groupe, ...lointains.map((a) => a.groupe), ceinture.groupe, constellation.groupe, etoiles, voute);
 
-  const trajet = creerTrajet();
+  let trajet = creerTrajet();
+  ETROIT.addEventListener('change', () => { trajet = creerTrajet(); });
   const regard = new THREE.Vector3();
   const souris = { x: 0, y: 0 };
   const suivi = { x: 0, y: 0 };
@@ -495,7 +542,7 @@ export async function creerObservatoire(canvas, vol) {
     const depart = ETROIT.matches ? [0, -0.15] : [0.23, 0.02];
     const arrivee = ETROIT.matches ? [0, -0.27] : [-0.27, 0];
     const a = 1 - THREE.MathUtils.smoothstep(e, 0.14, 1.4);
-    const b = THREE.MathUtils.smoothstep(e, 5, 7) * (1 - THREE.MathUtils.smoothstep(e, 7.1, 8));
+    const b = THREE.MathUtils.smoothstep(e, 5, 7) * (1 - THREE.MathUtils.smoothstep(e, 11.1, 12));
     return [depart[0] * a + arrivee[0] * b, depart[1] * a + arrivee[1] * b];
   }
 
@@ -509,8 +556,7 @@ export async function creerObservatoire(canvas, vol) {
     trajet.regard.getPoint(p, regard);
     if (ETROIT.matches) {
       const recul = 1 - THREE.MathUtils.smoothstep(e, 0, 1);
-      const recul2 = THREE.MathUtils.smoothstep(e, 5.25, 7) * (1 - THREE.MathUtils.smoothstep(e, 7.1, 8));
-      camera.position.z += recul * 4.5 + recul2 * 13;
+      camera.position.z += recul * 4.5;
     }
     camera.position.x += suivi.x * 0.25;
     camera.position.y -= suivi.y * 0.18;
@@ -529,7 +575,7 @@ export async function creerObservatoire(canvas, vol) {
     // Les astres s'éteignent derrière les sections de texte (À propos, Compétences, Contact)
     const presence = e < 3.5
       ? 1 - THREE.MathUtils.smoothstep(e, 2.2, 3.4)
-      : THREE.MathUtils.smoothstep(e, 3.95, 4.3) * (1 - THREE.MathUtils.smoothstep(e, 7.1, 7.6));
+      : THREE.MathUtils.smoothstep(e, 3.95, 4.3) * (1 - THREE.MathUtils.smoothstep(e, 11.4, 12));
     [magimix, ...lointains].forEach(({ groupe }) => {
       groupe.visible = presence > 0.001;
       groupe.scale.setScalar(Math.max(presence, 0.001));
@@ -537,7 +583,13 @@ export async function creerObservatoire(canvas, vol) {
     uPresence.value = presence;
     constellation.trait.opacity = presence * 0.8;
     lointains.forEach((a) => { a.boule.rotation.y += 0.0008; });
-    constellation.tracer(THREE.MathUtils.smoothstep(e, 0.9, 7));
+    // Le trait atteint chaque astre en même temps que la caméra
+    constellation.tracer(e < 7 ? THREE.MathUtils.smoothstep(e, 0.9, 7) * 3 / 7 : (e - 4) / 7);
+    const roches = THREE.MathUtils.smoothstep(e, 11.1, 11.7) * vol.roches.presence;
+    ceinture.groupe.visible = roches > 0.001;
+    ceinture.groupe.scale.setScalar(0.4 + 0.6 * roches);
+    ceinture.roches.rotation.y = temps * 0.025;
+    voute.position.copy(camera.position).multiplyScalar(0.75);
     etoiles.material.uniforms.uTemps.value = temps;
     voute.rotation.y = temps * 0.004;
 
@@ -548,8 +600,21 @@ export async function creerObservatoire(canvas, vol) {
   rendre(0);
   canvas.classList.add('pret');
 
+  const visee = new THREE.Raycaster();
+  const pointeur = new THREE.Vector2();
+  const boules = Object.keys(ASTRES).map((nom, i) => {
+    const { boule } = [magimix, ...lointains][i];
+    boule.userData.nom = nom;
+    return boule;
+  });
+
   return {
     rendre,
+    astreSous(x, y) {
+      if (uPresence.value < 0.5) return null;
+      visee.setFromCamera(pointeur.set((x / largeur) * 2 - 1, 1 - (y / hauteur) * 2), camera);
+      return visee.intersectObjects(boules, false)[0]?.object.userData.nom ?? null;
+    },
     changerMode(jour, immediat = false) {
       const cible = new THREE.Color(jour ? C.encre : C.sable);
       gsap.to(uTrait.value, { r: cible.r, g: cible.g, b: cible.b, duration: immediat ? 0 : 0.8 });

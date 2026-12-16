@@ -18,14 +18,12 @@
 
   --marge: clamp(1.5rem, 5vw, 5.5rem);
 
-  /* Couleur du projet affiché ; --voile en teinte légèrement le fond à son approche */
-  --teinte: #a51a23;
-  --voile-entree: 0%;
-  --voile-sortie: 0%;
-  --voile: max(0%, var(--voile-entree) - var(--voile-sortie));
+  /* Couleur du projet à l'écran ; --voile en teinte légèrement le fond (voir main.js) */
+  --lueur: #a51a23;
+  --voile: 0%;
 
   color-scheme: light dark;
-  --fond: color-mix(in oklab, var(--teinte) var(--voile), light-dark(var(--sable), var(--encre)));
+  --fond: color-mix(in oklab, var(--lueur) var(--voile), light-dark(var(--sable), var(--encre)));
   --texte: light-dark(var(--encre), var(--papier));
   --titre: light-dark(var(--encre), var(--sable));
   --trait: light-dark(var(--encre), var(--sable));
@@ -236,7 +234,10 @@ h3 {
 .bouton--teinte {
   background: var(--teinte);
   border-color: var(--teinte);
-  color: var(--papier);
+  color: var(--sur-teinte, var(--papier));
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .bouton--teinte:hover {
@@ -317,7 +318,7 @@ h3 {
 }
 
 .parcours {
-  padding: 0;
+  padding: 0 0 12.5svh;
   list-style: none;
 }
 
@@ -393,44 +394,63 @@ h3 {
 /* Voyage vers les projets */
 .voyage {
   position: relative;
-  height: 340vh;
 }
 
-/* Point d'arrivée du lien « Voir mes projets » : le moment où le titre est affiché */
-.voyage__ancre {
-  position: absolute;
-  top: 15.6%;
-}
-
-.voyage__scene {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100svh;
-  overflow: clip;
-}
-
-.voyage__titre {
-  position: absolute;
-  inset: 0;
+.voyage__titre,
+.ceinture__titre {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   gap: 1rem;
+  min-height: 100svh;
   padding: 0 var(--marge) 14vh;
 }
 
-.voyage__titre h2 {
-  font-size: clamp(3.5rem, 9vw, 9rem);
+.voyage__titre h2,
+.ceinture__titre h3 {
+  font-size: clamp(3.25rem, 9vw, 9rem);
 }
 
+.ceinture__titre p {
+  max-width: 30rem;
+}
+
+[data-projet="magimix"] {
+  --teinte: #a51a23;
+}
+
+[data-projet="purse"] {
+  --teinte: #58c4ab;
+  --sur-teinte: var(--encre);
+}
+
+[data-projet="nishikidori"] {
+  --teinte: #a8371f;
+}
+
+[data-projet="moutet"] {
+  --teinte: #3d6288;
+}
+
+[data-projet="eurotyre"] {
+  --teinte: #f0c22e;
+  --sur-teinte: var(--encre);
+}
+
+/* L'astre occupe la gauche de l'écran, la fiche défile à droite */
 .fiche {
-  position: absolute;
-  inset: 5rem var(--marge) 2rem auto;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
+  display: grid;
+  align-items: center;
+  justify-items: end;
+  min-height: 150svh;
+  padding-inline: var(--marge);
+}
+
+.fiche[data-projet="magimix"] {
+  min-height: 190svh;
+}
+
+.fiche__contenu {
   width: min(32rem, 40vw);
 }
 
@@ -463,8 +483,181 @@ h3 {
   font: 400 0.9375rem var(--font-mono);
 }
 
-.fiche .bouton {
+.fiche .boutons {
   margin-top: 1.5rem;
+}
+
+.survol-astre {
+  cursor: pointer;
+}
+
+/* Projets personnels : des vidéos taillées comme des astéroïdes */
+.ceinture__liste {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5rem clamp(2rem, 4vw, 4.5rem);
+  padding: 6rem var(--marge) 10rem;
+  list-style: none;
+}
+
+.roche {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+}
+
+.roche:nth-child(3n + 2) {
+  translate: 0 4.5rem;
+}
+
+.roche__vue {
+  --taille-roche: 58% 42% 47% 53% / 52% 61% 39% 48%;
+  overflow: hidden;
+  width: 100%;
+  margin-bottom: 0.75rem;
+  padding: 0;
+  border: 1px solid var(--trait);
+  border-radius: var(--taille-roche);
+  background: var(--sable);
+  cursor: pointer;
+  transition: border-radius 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.roche:nth-child(even) .roche__vue {
+  --taille-roche: 44% 56% 61% 39% / 57% 42% 58% 43%;
+}
+
+.roche:nth-child(3n) .roche__vue {
+  --taille-roche: 52% 48% 38% 62% / 43% 55% 45% 57%;
+}
+
+.roche__vue video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 800 / 382;
+  filter: grayscale(1) contrast(1.1);
+  mix-blend-mode: multiply;
+  transition: filter 0.5s ease;
+}
+
+.lecture .roche__vue {
+  border-radius: 0;
+}
+
+.lecture .roche__vue video {
+  filter: none;
+  mix-blend-mode: normal;
+}
+
+.roche h4 {
+  color: var(--titre);
+  font: 400 clamp(1.75rem, 2.4vw, 2.25rem) / 1.05 var(--font-titre);
+}
+
+.roche p {
+  max-width: 24rem;
+  font-size: 1.0625rem;
+}
+
+.roche__liens {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.roche__liens a {
+  padding-block: 0.5rem;
+  color: inherit;
+  text-underline-offset: 0.25em;
+}
+
+/* Étude de cas */
+.etude {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: color-mix(in oklab, var(--teinte) 14%, light-dark(var(--sable), var(--encre)));
+  color: var(--texte);
+  overscroll-behavior: contain;
+  clip-path: circle(0 at 32% 50%);
+  transition: clip-path 0.7s cubic-bezier(0.16, 1, 0.3, 1), display 0.7s allow-discrete, overlay 0.7s allow-discrete;
+}
+
+.etude[open] {
+  clip-path: circle(150% at 32% 50%);
+}
+
+@starting-style {
+  .etude[open] {
+    clip-path: circle(0 at 32% 50%);
+  }
+}
+
+.etude__fermer {
+  position: sticky;
+  top: 1.5rem;
+  z-index: 2;
+  display: block;
+  margin: 1.5rem var(--marge) 0 auto;
+  padding: 0.75rem 1.25rem;
+  border: 1px solid var(--trait);
+  background: light-dark(var(--sable), var(--encre));
+}
+
+.etude__page {
+  display: grid;
+  gap: clamp(2.5rem, 6vh, 4.5rem);
+  max-width: 84rem;
+  margin-inline: auto;
+  padding: 0 var(--marge) 5rem;
+}
+
+.etude h2 {
+  font-size: clamp(min(3.25rem, 14vw), 9vw, 8rem);
+}
+
+.etude__vues {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 21%;
+  align-items: end;
+  gap: clamp(1rem, 3vw, 3rem);
+}
+
+.etude__vues img {
+  width: 100%;
+  border: 1px solid var(--trait);
+}
+
+.etude__textes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 2.5rem 4rem;
+}
+
+.etude__textes h3 {
+  margin-bottom: 0.75rem;
+  font-size: 1.75rem;
+}
+
+.etude__textes p {
+  max-width: 34rem;
+}
+
+.etude__textes ul {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0;
+  list-style: none;
+}
+
+.etude footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 2rem;
 }
 
 /* Compétences */
@@ -591,10 +784,6 @@ h3 {
     background: linear-gradient(transparent, var(--fond) 5rem);
   }
 
-  .voyage__ancre {
-    top: 6.5%;
-  }
-
   .accueil__nom {
     font-size: clamp(3rem, 15.5vw, 6rem);
   }
@@ -603,17 +792,38 @@ h3 {
     margin: 1rem 0 1.25rem;
   }
 
-  .voyage {
-    height: 260vh;
+  .fiche,
+  .fiche[data-projet="magimix"] {
+    align-items: end;
+    justify-items: stretch;
+    min-height: 130svh;
+    padding-bottom: 2.5rem;
   }
 
-  .fiche {
-    inset: auto var(--marge) 2rem;
+  .fiche__contenu {
     width: auto;
   }
 
   .fiche__vue {
     display: none;
+  }
+
+  .ceinture__liste {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3.5rem;
+    padding-block: 2rem 6rem;
+  }
+
+  .roche:nth-child(3n + 2) {
+    translate: none;
+  }
+
+  .etude__page {
+    padding-top: 1.25rem;
+  }
+
+  .etude__vues {
+    grid-template-columns: minmax(0, 1fr) 30%;
   }
 
   .traversee {
@@ -743,38 +953,45 @@ html:not(.anime) .apropos__intro {
   padding-block: 8rem 4rem;
 }
 
-html:not(.anime) .voyage__ancre {
-  top: 0;
-}
-
-html:not(.anime) .voyage,
-html:not(.anime) .voyage__scene {
-  position: relative;
-  height: auto;
-}
-
-html:not(.anime) .voyage__scene {
-  padding: 6rem var(--marge);
-}
-
 html:not(.anime) .voyage__titre,
-html:not(.anime) .fiche {
-  position: static;
-  width: auto;
-  max-width: 44rem;
-  margin-inline: auto;
+html:not(.anime) .ceinture__titre,
+html:not(.anime) .fiche,
+html:not(.anime) .fiche[data-projet="magimix"] {
+  min-height: 0;
+  padding-block: 4rem;
 }
 
 html:not(.anime) .voyage__titre {
-  margin-bottom: 4rem;
+  padding-top: 8rem;
+}
+
+html:not(.anime) .voyage__aide {
+  display: none;
+}
+
+html:not(.anime) .fiche {
+  justify-items: start;
+}
+
+html:not(.anime) .fiche__contenu {
+  width: min(100%, 44rem);
 }
 
 html:not(.anime) .fiche__vue {
   display: block;
+  width: 100%;
 }
 
-html:not(.anime) .voyage__titre {
-  padding-inline: 0;
+html:not(.anime) .ceinture__liste {
+  padding-top: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .etude,
+  .roche__vue,
+  .roche__vue video {
+    transition: none;
+  }
 }
 
 @media (max-width: 56rem) {

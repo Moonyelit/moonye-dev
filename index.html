@@ -84,18 +84,28 @@
       <div class="apropos__texte">
         <div class="apropos__intro">
           <h2 id="titre-apropos">À propos</h2>
-          <p>Des arts plastiques au code, mon parcours en cinq phases de lune.</p>
+          <p>Des arts plastiques au code, mon parcours en sept phases de lune.</p>
         </div>
         <ol class="parcours">
           <li class="parcours__etape">
-            <p class="parcours__repere">2013-2016, nouvelle lune</p>
+            <p class="parcours__repere">2013-2016, dernier quartier</p>
             <h3>Licence d'arts plastiques</h3>
             <p>Trois ans à l'université Jean Monnet.</p>
           </li>
           <li class="parcours__etape">
-            <p class="parcours__repere">2016-2018, premier croissant</p>
+            <p class="parcours__repere">2016-2018, dernier croissant</p>
             <h3>Master d'arts numériques</h3>
             <p>Toujours à l'université Jean Monnet, la création passe à l'écran.</p>
+          </li>
+          <li class="parcours__etape">
+            <p class="parcours__repere">2018-2019, nouvelle lune</p>
+            <h3>Professorat des écoles</h3>
+            <p>Première année du master pour devenir professeur des écoles.</p>
+          </li>
+          <li class="parcours__etape">
+            <p class="parcours__repere">2019-2020, premier croissant</p>
+            <h3>Commerce de jeux vidéo</h3>
+            <p>Je conseille et je vends en boutique, et je crée des affiches et des logos.</p>
           </li>
           <li class="parcours__etape">
             <p class="parcours__repere">2021-2024, premier quartier</p>
@@ -122,23 +132,134 @@
     </section>
 
     <section class="voyage" aria-labelledby="titre-projets">
-      <div class="voyage__ancre" id="projets"></div>
-      <div class="voyage__scene">
-        <div class="voyage__titre">
-          <h2 id="titre-projets">Mes projets</h2>
-          <p>Chaque astre est un site sur lequel j'ai travaillé.</p>
-        </div>
-
-        <article class="fiche" data-projet="magimix">
+      <div class="voyage__titre" id="projets">
+        <h2 id="titre-projets">Mes projets</h2>
+        <p>Chaque astre est un site sur lequel j'ai travaillé chez AXOME. <span class="voyage__aide">Cliquez dessus pour l'ouvrir.</span></p>
+      </div>
+      <article class="fiche" data-projet="magimix">
+        <div class="fiche__contenu">
           <figure class="fiche__vue">
-            <img src="/src/images/magimix-desktop.webp" width="1200" height="750" loading="lazy"
-              alt="Page d'accueil de magimix.fr, une enfant croque un biscuit de Noël près d'un robot cuiseur">
+            <img src="/src/images/magimix-desktop.webp" width="1200" height="750" loading="lazy" alt="">
           </figure>
           <h3>Magimix</h3>
           <p class="fiche__technos">Shopify, Liquid, JavaScript</p>
-          <p>Refonte de la boutique en ligne de la marque d'électroménager. J'ai travaillé sur l'ensemble du projet, en équipe chez AXOME.</p>
-          <a class="bouton bouton--teinte" href="https://www.magimix.fr/" target="_blank" rel="noopener">Visiter magimix.fr</a>
-        </article>
+          <p>Refonte de la boutique en ligne de la marque d'électroménager.</p>
+          <div class="boutons">
+            <button type="button" class="bouton bouton--teinte" data-etude="magimix" aria-haspopup="dialog" aria-label="Lire l'étude de cas, Magimix">Lire l'étude de cas</button>
+            <a class="bouton" href="https://www.magimix.fr/" target="_blank" rel="noopener">Visiter magimix.fr</a>
+          </div>
+        </div>
+      </article>
+      <article class="fiche" data-projet="purse">
+        <div class="fiche__contenu">
+          <figure class="fiche__vue">
+            <img src="/src/images/purse-desktop.webp" width="1200" height="750" loading="lazy" alt="">
+          </figure>
+          <h3>Purse</h3>
+          <p class="fiche__technos">Webflow, GSAP, Finsweet, JavaScript</p>
+          <p>Site d'une plateforme qui orchestre l'identité et le paiement.</p>
+          <div class="boutons">
+            <button type="button" class="bouton bouton--teinte" data-etude="purse" aria-haspopup="dialog" aria-label="Lire l'étude de cas, Purse">Lire l'étude de cas</button>
+            <a class="bouton" href="https://www.purse.eu/" target="_blank" rel="noopener">Visiter purse.eu</a>
+          </div>
+        </div>
+      </article>
+      <article class="fiche" data-projet="nishikidori">
+        <div class="fiche__contenu">
+          <figure class="fiche__vue">
+            <img src="/src/images/nishikidori-desktop.webp" width="1200" height="750" loading="lazy" alt="">
+          </figure>
+          <h3>Nishikidôri</h3>
+          <p class="fiche__technos">Shopify, Liquid, JavaScript</p>
+          <p>Refonte de la boutique d'une épicerie japonaise.</p>
+          <div class="boutons">
+            <button type="button" class="bouton bouton--teinte" data-etude="nishikidori" aria-haspopup="dialog" aria-label="Lire l'étude de cas, Nishikidôri">Lire l'étude de cas</button>
+            <a class="bouton" href="https://www.nishikidori.com/" target="_blank" rel="noopener">Visiter nishikidori.com</a>
+          </div>
+        </div>
+      </article>
+      <article class="fiche" data-projet="moutet">
+        <div class="fiche__contenu">
+          <figure class="fiche__vue">
+            <img src="/src/images/moutet-desktop.webp" width="1200" height="750" loading="lazy" alt="">
+          </figure>
+          <h3>Tissage Moutet</h3>
+          <p class="fiche__technos">Shopify, Liquid, JavaScript</p>
+          <p>Refonte de la boutique d'une maison de linge basque.</p>
+          <div class="boutons">
+            <button type="button" class="bouton bouton--teinte" data-etude="moutet" aria-haspopup="dialog" aria-label="Lire l'étude de cas, Tissage Moutet">Lire l'étude de cas</button>
+            <a class="bouton" href="https://www.tissage-moutet.com/" target="_blank" rel="noopener">Visiter tissage-moutet.com</a>
+          </div>
+        </div>
+      </article>
+      <article class="fiche" data-projet="eurotyre">
+        <div class="fiche__contenu">
+          <figure class="fiche__vue">
+            <img src="/src/images/eurotyre-desktop.webp" width="1200" height="750" loading="lazy" alt="">
+          </figure>
+          <h3>Eurotyre</h3>
+          <p class="fiche__technos">WordPress, PHP, CSS, JavaScript</p>
+          <p>Le site national d'un réseau de garages et ceux de ses centres.</p>
+          <div class="boutons">
+            <button type="button" class="bouton bouton--teinte" data-etude="eurotyre" aria-haspopup="dialog" aria-label="Lire l'étude de cas, Eurotyre">Lire l'étude de cas</button>
+            <a class="bouton" href="https://www.eurotyre.fr/" target="_blank" rel="noopener">Visiter eurotyre.fr</a>
+          </div>
+        </div>
+      </article>
+      <div class="ceinture">
+        <div class="ceinture__titre">
+          <h3>Projets personnels</h3>
+          <p>Une ceinture d'astéroïdes : des jeux et des exercices, pour apprendre en fabriquant.</p>
+        </div>
+        <ul class="ceinture__liste">
+          <li class="roche">
+            <button type="button" class="roche__vue" aria-pressed="false" aria-label="Lire la vidéo, Suikoden, Rumble Royal">
+              <video src="/images/GIF/video/Suikoden.mp4" poster="/src/images/perso/suikoden.webp" width="800" height="382" muted loop playsinline preload="none" aria-label="Combat au tour par tour contre Neclord dans une salle gothique"></video>
+            </button>
+            <h4>Suikoden, Rumble Royal</h4>
+            <p>Jeu de combat au tour par tour inspiré de Suikoden II : Riou, Nanami, Viktor et Sierra affrontent Neclord.</p>
+            <p class="roche__liens"><a href="https://royal-rumble-suikoden.vercel.app/" target="_blank" rel="noopener" aria-label="Jouer, Suikoden, Rumble Royal">Jouer</a> <a href="https://github.com/Moonyelit/Royal-Rumble" target="_blank" rel="noopener" aria-label="Code sur GitHub, Suikoden, Rumble Royal">Code</a></p>
+          </li>
+          <li class="roche">
+            <button type="button" class="roche__vue" aria-pressed="false" aria-label="Lire la vidéo, Place aléatoire">
+              <video src="/images/GIF/video/PlaceAleatoire.mp4" poster="/src/images/perso/placealeatoire.webp" width="800" height="382" muted loop playsinline preload="none" aria-label="Plan de salle de classe où l'on dépose des tables"></video>
+            </button>
+            <h4>Place aléatoire</h4>
+            <p>Dessine le plan d'une salle de classe et y place les élèves au hasard.</p>
+            <p class="roche__liens"><a href="https://moonyelit.github.io/G404-PlaceAleatoire/" target="_blank" rel="noopener" aria-label="Essayer, Place aléatoire">Essayer</a> <a href="https://github.com/Moonyelit/G404-PlaceAleatoire" target="_blank" rel="noopener" aria-label="Code sur GitHub, Place aléatoire">Code</a></p>
+          </li>
+          <li class="roche">
+            <button type="button" class="roche__vue" aria-pressed="false" aria-label="Lire la vidéo, Météo App">
+              <video src="/images/GIF/video/MeteoApp.mp4" poster="/src/images/perso/meteoapp.webp" width="800" height="382" muted loop playsinline preload="none" aria-label="Application météo sur fond de ciel"></video>
+            </button>
+            <h4>Météo App</h4>
+            <p>Application météo branchée sur une API, pour apprendre React.</p>
+            <p class="roche__liens"><a href="https://meteo-app-jet.vercel.app/" target="_blank" rel="noopener" aria-label="Essayer, Météo App">Essayer</a> <a href="https://github.com/Moonyelit/MeteoApp" target="_blank" rel="noopener" aria-label="Code sur GitHub, Météo App">Code</a></p>
+          </li>
+          <li class="roche">
+            <button type="button" class="roche__vue" aria-pressed="false" aria-label="Lire la vidéo, Luxury Services">
+              <video src="/images/GIF/video/LuxuryServices.mp4" poster="/src/images/perso/luxuryservices.webp" width="800" height="382" muted loop playsinline preload="none" aria-label="Accueil de Luxury Services, voyageurs devant un jet privé"></video>
+            </button>
+            <h4>Luxury Services</h4>
+            <p>Site fictif d'offres d'emploi haut de gamme, pour apprendre Symfony.</p>
+            <p class="roche__liens"><a href="https://github.com/Moonyelit/Luxury_404" target="_blank" rel="noopener" aria-label="Code sur GitHub, Luxury Services">Code</a></p>
+          </li>
+          <li class="roche">
+            <button type="button" class="roche__vue" aria-pressed="false" aria-label="Lire la vidéo, Quiz">
+              <video src="/images/GIF/video/QUIZ.mp4" poster="/src/images/perso/quiz.webp" width="800" height="382" muted loop playsinline preload="none" aria-label="Écran du quiz sur fond crème"></video>
+            </button>
+            <h4>Quiz</h4>
+            <p>Quiz chronométré avec Symfony : plus la réponse est rapide, plus elle rapporte de points.</p>
+            <p class="roche__liens"><a href="https://github.com/Moonyelit/QUIZ" target="_blank" rel="noopener" aria-label="Code sur GitHub, Quiz">Code</a></p>
+          </li>
+          <li class="roche">
+            <button type="button" class="roche__vue" aria-pressed="false" aria-label="Lire la vidéo, Asian Wave Festival">
+              <video src="/images/GIF/video/AsianWave.mp4" poster="/src/images/perso/asianwave.webp" width="800" height="382" muted loop playsinline preload="none" aria-label="Accueil du festival, pagode et lanternes devant une lune"></video>
+            </button>
+            <h4>Asian Wave Festival</h4>
+            <p>Site fictif d'un festival de musique asiatique, réalisé à deux pour apprendre WordPress.</p>
+          </li>
+        </ul>
       </div>
     </section>
 
@@ -196,6 +317,158 @@
     <p>© 2026 Élodie Fougerouse</p>
     <a href="#accueil">Remonter à l'accueil</a>
   </footer>
+
+  <dialog class="etude" id="etude-magimix" data-projet="magimix" aria-labelledby="etude-magimix-titre" data-lenis-prevent>
+    <button type="button" class="etude__fermer lien-mono">Fermer</button>
+    <div class="etude__page">
+      <header>
+        <h2 id="etude-magimix-titre">Magimix</h2>
+        <p class="fiche__technos">Shopify, Liquid, JavaScript</p>
+      </header>
+      <div class="etude__vues">
+        <img src="/src/images/magimix-desktop.webp" width="1200" height="750" loading="lazy" alt="Page d'accueil de magimix.fr, une enfant croque un biscuit de Noël près d'un robot cuiseur">
+        <img src="/src/images/magimix-mobile.webp" width="480" height="1039" loading="lazy" alt="Accueil mobile de magimix.fr, offre de remboursement sur fond rouge sous la photo de Noël">
+      </div>
+      <div class="etude__textes">
+          <div>
+            <h3>Contexte</h3>
+            <p>Refonte de la boutique en ligne de la marque française d'électroménager, sur Shopify.</p>
+          </div>
+          <div>
+            <h3>Ce que j'ai fait</h3>
+            <p>J'ai travaillé sur l'ensemble du projet.</p>
+          </div>
+      </div>
+      <footer>
+        <a class="bouton bouton--teinte" href="https://www.magimix.fr/" target="_blank" rel="noopener">Visiter magimix.fr</a>
+        <p>Réalisé en équipe chez AXOME</p>
+      </footer>
+    </div>
+  </dialog>
+  <dialog class="etude" id="etude-purse" data-projet="purse" aria-labelledby="etude-purse-titre" data-lenis-prevent>
+    <button type="button" class="etude__fermer lien-mono">Fermer</button>
+    <div class="etude__page">
+      <header>
+        <h2 id="etude-purse-titre">Purse</h2>
+        <p class="fiche__technos">Webflow, GSAP, Finsweet, JavaScript</p>
+      </header>
+      <div class="etude__vues">
+        <img src="/src/images/purse-desktop.webp" width="1200" height="750" loading="lazy" alt="Page d'accueil de purse.eu, titre centré sur un fond vert menthe en dégradé">
+        <img src="/src/images/purse-mobile.webp" width="480" height="1039" loading="lazy" alt="Accueil mobile de purse.eu, titre et bouton de démonstration sur fond vert menthe">
+      </div>
+      <div class="etude__textes">
+          <div>
+            <h3>Contexte</h3>
+            <p>Nouveau site de Purse, plateforme d'orchestration de l'identité et du paiement. En français et en anglais, en ligne depuis septembre 2026.</p>
+          </div>
+          <div>
+            <h3>Ce que j'ai fait</h3>
+            <ul>
+              <li>Composants animés avec GSAP</li>
+              <li>Filtres et onglets de la page des partenaires</li>
+              <li>Performance avant la mise en ligne : images, polices, chargement différé</li>
+            </ul>
+          </div>
+      </div>
+      <footer>
+        <a class="bouton bouton--teinte" href="https://www.purse.eu/" target="_blank" rel="noopener">Visiter purse.eu</a>
+        <p>Réalisé en équipe chez AXOME</p>
+      </footer>
+    </div>
+  </dialog>
+  <dialog class="etude" id="etude-nishikidori" data-projet="nishikidori" aria-labelledby="etude-nishikidori-titre" data-lenis-prevent>
+    <button type="button" class="etude__fermer lien-mono">Fermer</button>
+    <div class="etude__page">
+      <header>
+        <h2 id="etude-nishikidori-titre">Nishikidôri</h2>
+        <p class="fiche__technos">Shopify, Liquid, JavaScript</p>
+      </header>
+      <div class="etude__vues">
+        <img src="/src/images/nishikidori-desktop.webp" width="1200" height="750" loading="lazy" alt="Page d'accueil de nishikidori.com, bols et plats japonais servis sur une table grise">
+        <img src="/src/images/nishikidori-mobile.webp" width="480" height="1039" loading="lazy" alt="Accueil mobile de nishikidori.com, plats japonais sous le logo rouge">
+      </div>
+      <div class="etude__textes">
+          <div>
+            <h3>Contexte</h3>
+            <p>Refonte de la boutique en ligne d'une épicerie japonaise, sur Shopify. En ligne depuis septembre 2026.</p>
+          </div>
+          <div>
+            <h3>Ce que j'ai fait</h3>
+            <ul>
+              <li>Section de recettes en vidéo, réutilisée sur plusieurs pages</li>
+              <li>Badges produit configurables depuis l'admin</li>
+              <li>Fiche produit, ventes croisées et menu mobile</li>
+            </ul>
+          </div>
+      </div>
+      <footer>
+        <a class="bouton bouton--teinte" href="https://www.nishikidori.com/" target="_blank" rel="noopener">Visiter nishikidori.com</a>
+        <p>Réalisé en équipe chez AXOME</p>
+      </footer>
+    </div>
+  </dialog>
+  <dialog class="etude" id="etude-moutet" data-projet="moutet" aria-labelledby="etude-moutet-titre" data-lenis-prevent>
+    <button type="button" class="etude__fermer lien-mono">Fermer</button>
+    <div class="etude__page">
+      <header>
+        <h2 id="etude-moutet-titre">Tissage Moutet</h2>
+        <p class="fiche__technos">Shopify, Liquid, JavaScript</p>
+      </header>
+      <div class="etude__vues">
+        <img src="/src/images/moutet-desktop.webp" width="1200" height="750" loading="lazy" alt="Page d'accueil de tissage-moutet.com, table de fête dressée sur une nappe pourpre">
+        <img src="/src/images/moutet-mobile.webp" width="480" height="1039" loading="lazy" alt="Accueil mobile de tissage-moutet.com, table de fête sur nappe pourpre">
+      </div>
+      <div class="etude__textes">
+          <div>
+            <h3>Contexte</h3>
+            <p>Refonte de la boutique en ligne d'une maison de linge basque qui tisse depuis 1874, sur Shopify. En ligne depuis octobre 2026.</p>
+          </div>
+          <div>
+            <h3>Ce que j'ai fait</h3>
+            <ul>
+              <li>Sections de la page d'accueil, d'après la maquette</li>
+              <li>Grand menu et pages de collections</li>
+              <li>Pages blog et article</li>
+            </ul>
+          </div>
+      </div>
+      <footer>
+        <a class="bouton bouton--teinte" href="https://www.tissage-moutet.com/" target="_blank" rel="noopener">Visiter tissage-moutet.com</a>
+        <p>Réalisé en équipe chez AXOME</p>
+      </footer>
+    </div>
+  </dialog>
+  <dialog class="etude" id="etude-eurotyre" data-projet="eurotyre" aria-labelledby="etude-eurotyre-titre" data-lenis-prevent>
+    <button type="button" class="etude__fermer lien-mono">Fermer</button>
+    <div class="etude__page">
+      <header>
+        <h2 id="etude-eurotyre-titre">Eurotyre</h2>
+        <p class="fiche__technos">WordPress, PHP, CSS, JavaScript</p>
+      </header>
+      <div class="etude__vues">
+        <img src="/src/images/eurotyre-desktop.webp" width="1200" height="750" loading="lazy" alt="Page d'accueil d'eurotyre.fr, un motard en promotion au-dessus d'une demande de devis pneus">
+        <img src="/src/images/eurotyre-mobile.webp" width="480" height="1039" loading="lazy" alt="Accueil mobile d'eurotyre.fr, demande de devis par photo ou dimension de pneu">
+      </div>
+      <div class="etude__textes">
+          <div>
+            <h3>Contexte</h3>
+            <p>Un site national et un site pour chaque centre du réseau de garages, réunis dans un même WordPress.</p>
+          </div>
+          <div>
+            <h3>Ce que j'ai fait</h3>
+            <ul>
+              <li>Carrousel d'accueil du site national et des centres</li>
+              <li>Accordéon de questions fréquentes dans l'éditeur WordPress</li>
+              <li>Formulaires de contact et de rendez-vous plus fiables</li>
+            </ul>
+          </div>
+      </div>
+      <footer>
+        <a class="bouton bouton--teinte" href="https://www.eurotyre.fr/" target="_blank" rel="noopener">Visiter eurotyre.fr</a>
+        <p>Réalisé en équipe chez AXOME</p>
+      </footer>
+    </div>
+  </dialog>
 </body>
 
 </html>

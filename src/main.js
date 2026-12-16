@@ -4,6 +4,7 @@ import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import { dessinerCadran } from './cadran.js';
+import { initialiserEtudes, initialiserVideos } from './etudes.js';
 import { initialiserFormulaire } from './formulaire.js';
 import { initialiserMenu } from './menu.js';
 
@@ -11,6 +12,9 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const racine = document.documentElement;
 const mouvementReduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ETROIT = matchMedia('(max-width: 56rem)');
+// Du dernier quartier (-2) à la pleine lune (4), en passant par la nouvelle lune (0)
+const PREMIERE_PHASE = -2;
 let observatoire;
 let lenis;
 
@@ -38,7 +42,10 @@ systemeJour.addEventListener('change', () => {
 });
 appliquerMode(racine.classList.contains('jour'));
 
-initialiserMenu({ bloquer: () => lenis?.stop(), liberer: () => lenis?.start() });
+const defilement = { bloquer: () => lenis?.stop(), liberer: () => lenis?.start() };
+initialiserMenu(defilement);
+const ouvrirEtude = initialiserEtudes(defilement);
+initialiserVideos();
 initialiserFormulaire();
 dessinerCadran(document.querySelector('.cadran__disque'));
 
@@ -70,12 +77,43 @@ async function animer() {
     observatoire = await creerObservatoire(document.querySelector('#ciel'), vol);
     observatoire.changerMode(racine.classList.contains('jour'), true);
     gsap.ticker.add(observatoire.rendre);
+    rendreAstresCliquables();
+    surveillerPerte();
   } catch (erreur) {
     console.error('Scène 3D indisponible, version statique affichée', erreur);
-    ScrollTrigger.getAll().forEach((t) => t.kill(true));
-    racine.classList.remove('anime');
-    gsap.set('.voyage__titre, .fiche, .accueil__photo, .accueil__texte', { clearProps: 'all' });
+    passerEnStatique();
   }
+}
+
+function passerEnStatique() {
+  if (observatoire) gsap.ticker.remove(observatoire.rendre);
+  ScrollTrigger.getAll().forEach((t) => t.kill(true));
+  racine.classList.remove('anime');
+  racine.style.removeProperty('--voile');
+  gsap.set('.fiche__contenu, .apropos__intro, .parcours__etape, .accueil__photo, .accueil__texte', { clearProps: 'all' });
+  document.querySelector('#ciel').hidden = true;
+}
+
+// La carte graphique peut couper la 3D en cours de visite ; le navigateur la rétablit le plus souvent seul.
+function surveillerPerte() {
+  const ciel = document.querySelector('#ciel');
+  let delai;
+  ciel.addEventListener('webglcontextlost', () => { delai = setTimeout(passerEnStatique, 3000); });
+  ciel.addEventListener('webglcontextrestored', () => clearTimeout(delai));
+}
+
+// Un clic dans le vide de la section Projets vise l'astre qui se trouve derrière.
+function rendreAstresCliquables() {
+  const voyage = document.querySelector('.voyage');
+  const viser = ({ target, clientX, clientY }) =>
+    (target.closest('.fiche__contenu, .ceinture, h2') ? null : observatoire.astreSous(clientX, clientY));
+  voyage.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse') voyage.classList.toggle('survol-astre', Boolean(viser(e)));
+  }, { passive: true });
+  voyage.addEventListener('click', (e) => {
+    const nom = viser(e);
+    if (nom) ouvrirEtude(nom);
+  });
 }
 
 function revelerNom() {
@@ -94,12 +132,26 @@ function revelerNom() {
   gsap.from('.accueil__intro, .accueil .boutons', { autoAlpha: 0, y: 20, duration: 0.9, delay: 0.7, stagger: 0.12 });
 }
 
+const ORDRE = ['traversee', 'approche', 'magimix', 'purse', 'nishikidori', 'moutet', 'eurotyre', 'ceinture', 'competences', 'contact'];
+const lueurs = gsap.utils.interpolate(['#a51a23', '#58c4ab', '#a8371f', '#3d6288', '#f0c22e']);
+let derniereEtape;
+
+// Le fond prend la couleur du projet à l'écran (étapes 7 à 11 du vol).
+function teinterFond(e) {
+  if (e === derniereEtape) return;
+  derniereEtape = e;
+  const entree = gsap.utils.clamp(0, 1, (e - 6.2) / 0.7);
+  const sortie = gsap.utils.clamp(0, 1, (e - 11.1) / 0.6);
+  racine.style.setProperty('--lueur', lueurs(gsap.utils.clamp(0, 1, (e - 7) / 4)));
+  racine.style.setProperty('--voile', `${(entree - sortie) * 14}%`);
+}
+
 /*
  * Chaque section fait avancer sa propre part du vol ; la position de la caméra est leur somme.
  * Les animations ne se disputent donc jamais la même valeur, même quand un lien saute plusieurs sections.
  */
 function orchestrerScroll() {
-  const parts = { traversee: 0, approche: 0, magimix: 0, competences: 0, contact: 0 };
+  const parts = { traversee: 0, approche: 0, ceinture: 0, competences: 0, contact: 0 };
   const defaults = { ease: 'none' };
   const scrub = 0.8;
 
@@ -113,35 +165,48 @@ function orchestrerScroll() {
 
   const lune = orchestrerLune(scrub);
 
-  gsap.timeline({
-    defaults,
-    scrollTrigger: { trigger: '.voyage', start: 'top bottom', end: 'bottom bottom', scrub },
-  })
-    .to(parts, { approche: 0.5, duration: 0.5 }, 0)
-    .to(parts, { magimix: 2.6, duration: 0.38, ease: 'sine.inOut' }, 0.48)
-    .fromTo('.voyage__titre', { autoAlpha: 0, scale: 0.85 }, { autoAlpha: 1, scale: 1, duration: 0.1 }, 0.3)
-    .to('.voyage__titre', { autoAlpha: 0, scale: 1.3, duration: 0.1 }, 0.54)
-    .fromTo(racine, { '--voile-entree': '0%' }, { '--voile-entree': '14%', duration: 0.25 }, 0.6)
-    .fromTo('.fiche', { autoAlpha: 0, y: 60 }, { autoAlpha: 1, y: 0, duration: 0.1, ease: 'power2.out' }, 0.8)
-    .to({}, { duration: 0.1 }, 0.9);
+  gsap.to(parts, { approche: 0.5, ease: 'none', scrollTrigger: { trigger: '.voyage__titre', start: 'top bottom', end: 'top top', scrub } });
 
-  gsap.timeline({ defaults, scrollTrigger: { trigger: '.competences', start: 'top bottom', end: 'top top', scrub } })
-    .to(parts, { competences: 1, duration: 1 }, 0)
-    .fromTo(racine, { '--voile-sortie': '0%' }, { '--voile-sortie': '14%', duration: 0.6 }, 0);
-
-  gsap.to(parts, {
-    contact: 1,
-    ease: 'none',
-    scrollTrigger: { trigger: '.contact', start: 'top bottom', end: 'top top', scrub },
+  gsap.utils.toArray('.fiche').forEach((fiche, i) => {
+    const contenu = fiche.firstElementChild;
+    const { projet } = fiche.dataset;
+    parts[projet] = 0;
+    gsap.to(parts, {
+      [projet]: i === 0 ? 2.6 : 1,
+      ease: 'sine.inOut',
+      scrollTrigger: {
+        trigger: fiche,
+        start: () => (ETROIT.matches ? 'top 60%' : 'top 85%'),
+        endTrigger: contenu,
+        end: () => (ETROIT.matches ? 'bottom bottom' : 'center 58%'),
+        scrub,
+        invalidateOnRefresh: true,
+      },
+    });
+    // Sur mobile, la fiche s'efface avant de passer sur l'astre.
+    gsap.matchMedia().add('(max-width: 56rem)', () => {
+      gsap.fromTo(contenu, { opacity: 1 }, { opacity: 0, ease: 'none', scrollTrigger: { trigger: contenu, start: 'top 46%', end: 'top 26%', scrub: true } });
+    });
   });
 
-  return { lune, etape: () => Math.min(parts.traversee + parts.approche + parts.magimix + parts.competences + parts.contact, 9) };
+  gsap.to(parts, { ceinture: 1, ease: 'sine.inOut', scrollTrigger: { trigger: '.ceinture', start: 'top 85%', end: 'top top', scrub } });
+  const roches = { presence: 1 };
+  gsap.to(roches, { presence: 0, ease: 'none', scrollTrigger: { trigger: '.ceinture__liste', start: 'top 95%', end: 'top 45%', scrub } });
+
+  for (const section of ['competences', 'contact']) {
+    gsap.to(parts, { [section]: 1, ease: 'none', scrollTrigger: { trigger: `.${section}`, start: 'top bottom', end: 'top top', scrub } });
+  }
+
+  const etape = () => ORDRE.reduce((somme, part) => somme + parts[part], 0);
+  gsap.ticker.add(() => teinterFond(etape()));
+  return { lune, roches, etape };
 }
 
 /* Une étape du parcours = une phase : la lune attend pendant la lecture et avance entre deux étapes. */
 function orchestrerLune(scrub) {
-  const lune = { phase: 0, element: document.querySelector('.cadran__lune') };
+  const lune = { phase: PREMIERE_PHASE, element: document.querySelector('.cadran__lune') };
   const etapes = gsap.utils.toArray('.parcours__etape');
+  gsap.set('.cadran__roue', { rotation: -45 * PREMIERE_PHASE, svgOrigin: '0 0' });
 
   gsap.matchMedia().add({ etroit: '(max-width: 56rem)', large: '(min-width: 56.01rem)' }, ({ conditions }) => {
     const repere = conditions.etroit ? 'top 62%' : 'center center';
@@ -150,8 +215,8 @@ function orchestrerLune(scrub) {
       scrollTrigger: { trigger: etapes[0], start: repere, endTrigger: etapes.at(-1), end: repere, scrub },
     });
     etapes.slice(1).forEach((_, i) => {
-      tl.to(lune, { phase: i + 1 }, i + 0.2)
-        .to('.cadran__roue', { rotation: -45 * (i + 1), svgOrigin: '0 0' }, '<');
+      tl.to(lune, { phase: PREMIERE_PHASE + i + 1 }, i + 0.2)
+        .to('.cadran__roue', { rotation: -45 * (PREMIERE_PHASE + i + 1), svgOrigin: '0 0' }, '<');
     });
     tl.to({}, { duration: 0.2 });
 

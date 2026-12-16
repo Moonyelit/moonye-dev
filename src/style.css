@@ -20,7 +20,9 @@
 
   /* Couleur du projet affiché ; --voile en teinte légèrement le fond à son approche */
   --teinte: #a51a23;
-  --voile: 0%;
+  --voile-entree: 0%;
+  --voile-sortie: 0%;
+  --voile: max(0%, var(--voile-entree) - var(--voile-sortie));
 
   color-scheme: light dark;
   --fond: color-mix(in oklab, var(--teinte) var(--voile), light-dark(var(--sable), var(--encre)));
@@ -250,7 +252,7 @@ h3 {
 }
 
 .section h2 {
-  font-size: clamp(3.25rem, 7.5vw, 7.5rem);
+  font-size: clamp(min(3.25rem, 14vw), 7.5vw, 7.5rem);
 }
 
 /* Accueil */
@@ -297,31 +299,95 @@ h3 {
 /* À propos */
 .apropos {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
   gap: 5vw;
+  padding-block: 0;
 }
 
-.apropos__texte {
+.apropos__intro {
   display: grid;
-  gap: 1.25rem;
-  max-width: 34rem;
+  align-content: center;
+  gap: 1.5rem;
+  min-height: 75svh;
+  padding-top: 6rem;
 }
 
-.apropos__texte h2 {
-  margin-bottom: 1rem;
+.apropos__intro p {
+  max-width: 24rem;
 }
 
-.apropos__lune {
-  justify-self: center;
+.parcours {
+  padding: 0;
+  list-style: none;
+}
+
+.parcours__etape {
+  display: grid;
+  align-content: center;
+  gap: 1rem;
+  max-width: 30rem;
+  min-height: 75svh;
+}
+
+.parcours__etape h3 {
+  font-size: clamp(2.5rem, 4.6vw, 4.5rem);
+}
+
+.parcours__repere {
+  font: 400 0.9375rem var(--font-mono);
+}
+
+/* Cadran des phases de la lune */
+.cadran {
+  position: sticky;
+  top: 0;
+  display: grid;
+  place-items: center;
+  align-self: start;
+  height: 100svh;
+  padding-top: 3rem;
+}
+
+.cadran__disque {
+  position: relative;
   width: min(100%, 78svh);
   aspect-ratio: 1;
-  border-radius: 50%;
-  background: url("../images/bg-orbit.webp") center / cover;
 }
 
-.jour .apropos__lune {
-  background-image: url("../images/bg-orbit2.webp");
+.cadran__lune {
+  position: absolute;
+  inset: 19.5%;
+  border-radius: 50%;
+}
+
+.cadran__anneau {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--trait);
+  stroke-width: 1.2;
+}
+
+.cadran__anneau text {
+  fill: var(--titre);
+  stroke: none;
+  font: 400 19px var(--font-titre);
+  text-anchor: middle;
+}
+
+.cadran__phase {
+  fill: var(--encre);
+}
+
+.cadran__phase path {
+  fill: light-dark(var(--papier), var(--sable));
+  stroke: none;
+}
+
+.cadran__index {
+  fill: var(--or);
+  stroke: none;
 }
 
 /* Voyage vers les projets */
@@ -559,8 +625,35 @@ h3 {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .apropos__lune {
-    width: min(100%, 24rem);
+  .apropos {
+    gap: 0;
+  }
+
+  .cadran {
+    order: -1;
+    top: 5.5rem;
+    height: auto;
+    margin-top: 5.5rem;
+    padding-top: 0;
+  }
+
+  .cadran__disque {
+    width: min(78vw, 40svh);
+  }
+
+  .cadran__anneau text {
+    display: none;
+  }
+
+  .apropos__intro {
+    min-height: 0;
+    padding-block: 2rem 4rem;
+  }
+
+  .parcours__etape {
+    align-content: start;
+    gap: 0.75rem;
+    min-height: 52svh;
   }
 
   .competences__liste {
@@ -630,6 +723,24 @@ html.jour:not(.anime) .accueil::before {
 
 html:not(.anime) .traversee {
   display: none;
+}
+
+html:not(.anime) .cadran__lune {
+  background: url("../images/bg-orbit.webp") center / cover;
+}
+
+html.jour:not(.anime) .cadran__lune {
+  background-image: url("../images/bg-orbit2.webp");
+}
+
+html:not(.anime) .parcours__etape {
+  min-height: 0;
+  padding-bottom: 4rem;
+}
+
+html:not(.anime) .apropos__intro {
+  min-height: 0;
+  padding-block: 8rem 4rem;
 }
 
 html:not(.anime) .voyage__ancre {

@@ -29,10 +29,13 @@ const ASTRES = {
 /* ---------- Matière gravée ---------- */
 
 const uTrait = { value: new THREE.Color(C.sable) };
+// 1 quand les astres sont affichés, 0 derrière les sections de texte, où le ciel se fait plus discret
+const uPresence = { value: 1 };
 
-function matiereGravee({ clair, encre = C.encre, hachures = 26, graduations = 0, relief = 0, teinte = false }) {
+function matiereGravee({ clair, encre = C.encre, hachures = 26, graduations = 0, relief = 0, teinte = false, lune = false }) {
   return new THREE.ShaderMaterial({
     side: THREE.DoubleSide,
+    defines: lune ? { LUNE: 1 } : {},
     userData: { couleurFixe: teinte || clair === C.or },
     uniforms: {
       uTeinte: { value: teinte ? 1 : 0 },
@@ -41,6 +44,7 @@ function matiereGravee({ clair, encre = C.encre, hachures = 26, graduations = 0,
       uHachures: { value: hachures },
       uGraduations: { value: graduations },
       uRelief: { value: relief },
+      uSoleil: { value: new THREE.Vector3(0, 0, 1) },
     },
     vertexShader: /* glsl */ `
       attribute float aBande;
@@ -59,6 +63,7 @@ function matiereGravee({ clair, encre = C.encre, hachures = 26, graduations = 0,
     fragmentShader: /* glsl */ `
       uniform vec3 uClair, uEncre;
       uniform float uHachures, uGraduations, uRelief, uTeinte;
+      uniform vec3 uSoleil;
       varying vec3 vObjet, vNormale, vVue;
       varying float vBande;
 
@@ -81,12 +86,33 @@ function matiereGravee({ clair, encre = C.encre, hachures = 26, graduations = 0,
         return mix(trait, epaisseur, smoothstep(.25, .6, flou));
       }
 
+      // Cratères : chaque cellule en porte un, sa cuvette et son rebord inclinent la surface
+      vec3 crateres(vec3 p, float force) {
+        vec3 cellule = floor(p), pente = vec3(0.0);
+        for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) for (int z = -1; z <= 1; z++) {
+          vec3 c = cellule + vec3(x, y, z);
+          vec3 centre = c + .5 + (vec3(alea(c), alea(c + 7.3), alea(c + 13.7)) - .5) * .7;
+          float rayon = .18 + .3 * alea(c + 21.1);
+          vec3 ecart = p - centre;
+          float d = length(ecart) / rayon;
+          float profil = smoothstep(0.0, .9, d) * (1.0 - smoothstep(.9, 1.0, d)) - .5 * smoothstep(.95, 1.05, d) * (1.0 - smoothstep(1.05, 1.5, d));
+          pente += ecart / (d * rayon + .001) * profil;
+        }
+        return pente * force;
+      }
+
       void main() {
         vec3 n = normalize(vNormale) * (gl_FrontFacing ? 1.0 : -1.0);
         vec3 versOeil = normalize(-vVue);
         float lumiere = dot(n, normalize(vec3(-.55, .6, .62))) * .5 + .5;
         float ombre = 1.0 - smoothstep(.12, .95, lumiere);
         float taches = uRelief > 0.0 ? nuages(vObjet * uRelief) : .5;
+        #ifdef LUNE
+          versOeil = vec3(0.0, 0.0, 1.0);
+          vec3 sol = normalize(n - crateres(vObjet * 3.2, .5) - crateres(vObjet * 7.5 + 4.0, .35));
+          lumiere = dot(sol, uSoleil);
+          ombre = 1.0 - smoothstep(-.08, .5, lumiere) * smoothstep(-.12, .08, dot(n, uSoleil));
+        #endif
         if (uRelief > 0.0) ombre += smoothstep(.5, .72, taches) * .42 - smoothstep(.5, .28, taches) * .12;
 
         vec3 h = vObjet * uHachures;
@@ -259,6 +285,34 @@ function creerMagimix() {
   return { ...astre, disque, lunes };
 }
 
+// Lune du cadran : rendue à part, en pixels, pour se caler exactement au centre de l'élément HTML.
+function creerLuneDuCadran() {
+  const scene = new THREE.Scene();
+  const camera = new THREE.OrthographicCamera(0, 1, 0, 1, -2000, 2000);
+  const maille = ajouter(scene, new THREE.SphereGeometry(1, 128, 96), matiereGravee({ clair: C.papier, hachures: 34, relief: 2.2, lune: true }));
+  return {
+    scene,
+    rendre(rendu, { element, phase }, largeur, hauteur) {
+      const cadre = element.getBoundingClientRect();
+      if (cadre.bottom < 0 || cadre.top > hauteur) return;
+      camera.left = -largeur / 2;
+      camera.right = largeur / 2;
+      camera.top = hauteur / 2;
+      camera.bottom = -hauteur / 2;
+      camera.updateProjectionMatrix();
+      maille.position.set(cadre.left + cadre.width / 2 - largeur / 2, hauteur / 2 - cadre.top - cadre.height / 2, 0);
+      maille.scale.setScalar(cadre.width / 2);
+      // À la nouvelle lune, un filet de lumière reste visible
+      const angle = THREE.MathUtils.lerp(0.32, Math.PI, phase / 4);
+      maille.material.uniforms.uSoleil.value.set(Math.sin(angle), 0.12, -Math.cos(angle)).normalize();
+      rendu.autoClear = false;
+      rendu.clearDepth();
+      rendu.render(scene, camera);
+      rendu.autoClear = true;
+    },
+  };
+}
+
 function creerConstellation() {
   const p = (...c) => new THREE.Vector3(...c);
   const points = [
@@ -311,16 +365,17 @@ function creerEtoiles(nombre, reperes) {
   return new THREE.Points(geometrie, new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    uniforms: { uTemps: { value: 0 }, uTrait, uEchelle: { value: 1 } },
+    uniforms: { uTemps: { value: 0 }, uTrait, uPresence, uEchelle: { value: 1 } },
     vertexShader: /* glsl */ `
       attribute float aTaille;
-      uniform float uTemps, uEchelle;
+      uniform float uTemps, uEchelle, uPresence;
       varying float vEclat;
       void main() {
         vec4 vue = modelViewMatrix * vec4(position, 1.0);
         gl_Position = projectionMatrix * vue;
         gl_PointSize = min(aTaille * uEchelle / -vue.z, uEchelle * .09);
         vEclat = (.65 + .35 * sin(uTemps * 1.4 + position.x * 7.0 + position.y * 3.0)) * smoothstep(1.0, 5.0, -vue.z);
+        if (aTaille > 1.0) vEclat *= uPresence;
       }`,
     // Étoile à quatre branches, comme sur les cartes anciennes
     fragmentShader: /* glsl */ `
@@ -346,17 +401,17 @@ function creerVoute(texture) {
       side: THREE.BackSide,
       transparent: true,
       depthWrite: false,
-      uniforms: { uCarte: { value: texture }, uTrait, uForce: { value: 0.2 } },
+      uniforms: { uCarte: { value: texture }, uTrait, uPresence, uForce: { value: 0.2 } },
       vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: /* glsl */ `
         uniform sampler2D uCarte;
         uniform vec3 uTrait;
-        uniform float uForce;
+        uniform float uForce, uPresence;
         varying vec2 vUv;
         void main() {
           float clarte = texture2D(uCarte, vec2(-vUv.x * 2.0, vUv.y)).r;
           float bords = smoothstep(0.0, .25, vUv.y) * smoothstep(1.0, .75, vUv.y);
-          gl_FragColor = vec4(uTrait, smoothstep(.22, .8, clarte) * uForce * bords);
+          gl_FragColor = vec4(uTrait, smoothstep(.22, .8, clarte) * uForce * mix(.5, 1.0, uPresence) * bords);
         }`,
     }),
   );
@@ -400,6 +455,7 @@ export async function creerObservatoire(canvas, vol) {
   const lointains = ['purse', 'nishikidori', 'moutet', 'eurotyre'].map((nom, i) =>
     creerAstre(ASTRES[nom], i * 1.7));
   const constellation = creerConstellation();
+  const lune = creerLuneDuCadran();
   const etoiles = creerEtoiles(ETROIT.matches ? 500 : 1100, constellation.etoiles);
   const voute = creerVoute(texture);
   scene.add(armillaire.groupe, magimix.groupe, ...lointains.map((a) => a.groupe), constellation.groupe, etoiles, voute);
@@ -478,6 +534,7 @@ export async function creerObservatoire(canvas, vol) {
       groupe.visible = presence > 0.001;
       groupe.scale.setScalar(Math.max(presence, 0.001));
     });
+    uPresence.value = presence;
     constellation.trait.opacity = presence * 0.8;
     lointains.forEach((a) => { a.boule.rotation.y += 0.0008; });
     constellation.tracer(THREE.MathUtils.smoothstep(e, 0.9, 7));
@@ -485,6 +542,7 @@ export async function creerObservatoire(canvas, vol) {
     voute.rotation.y = temps * 0.004;
 
     rendu.render(scene, camera);
+    lune.rendre(rendu, vol.lune, largeur, hauteur);
   }
 
   rendre(0);
